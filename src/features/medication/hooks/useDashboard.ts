@@ -35,7 +35,7 @@ export function useDashboard(patients: Patient[]) {
   };
 
   // 시간이 바뀌면 판정 자체가 달라지므로 순서도 다시 잡는다.
-  useEffect(resort, [now]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(resort, [now]); // oxlint-disable-line react-hooks/exhaustive-deps -- 스냅샷은 시간이 바뀔 때만 다시 뜬다
 
   return { assessments, stats, order, resort };
 }
