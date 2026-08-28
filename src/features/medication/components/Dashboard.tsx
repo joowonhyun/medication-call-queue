@@ -1,0 +1,22 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { DashboardContent } from './DashboardContent';
+
+/**
+ * 클라이언트 경계이자 마운트 게이트.
+ *
+ * 화면을 하이드레이션 이후에만 그린다. 이유가 둘이다.
+ * 1. 시계 앵커가 '실행 시각'에서 나오므로 서버에서 미리 그린 값과 어긋난다.
+ * 2. zustand는 하이드레이션 렌더에서 현재 상태가 아니라 초기 상태를 돌려준다.
+ *    그 시점에 정렬 스냅샷을 뜨면 "로그 0건" 기준으로 굳어 첫 화면 순서가 통째로 틀어진다.
+ *    그래서 본체를 자식으로 내려, 본체의 첫 렌더 자체가 하이드레이션 이후가 되게 한다.
+ */
+export function Dashboard() {
+  const [mounted, setMounted] = useState(false);
+  // oxlint-disable-next-line react/set-state-in-effect -- 하이드레이션 이후를 감지하는 것이 이 effect의 목적이다
+  useEffect(() => setMounted(true), []);
+
+  if (!mounted) return null;
+  return <DashboardContent />;
+}

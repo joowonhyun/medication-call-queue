@@ -1,0 +1,28 @@
+'use client';
+
+import { useDoseStore } from '../store/doseStore';
+
+export function UndoToast() {
+  const { pendingUndo, error, undoLast, dismissError } = useDoseStore();
+  if (!pendingUndo && !error) return null;
+
+  return (
+    <div className="fixed inset-x-5 bottom-28 z-20 mx-auto flex max-w-md items-center gap-3 rounded-card bg-ink px-5 py-4 text-white shadow-card">
+      {error ? (
+        <>
+          <span className="text-[15px] font-medium">{error}</span>
+          <button className="ml-auto text-[15px] font-bold text-danger" onClick={dismissError}>
+            닫기
+          </button>
+        </>
+      ) : (
+        <>
+          <span className="text-[15px] font-medium">기록했어요</span>
+          <button className="ml-auto text-[15px] font-bold text-primary" onClick={() => void undoLast()}>
+            실행 취소
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
