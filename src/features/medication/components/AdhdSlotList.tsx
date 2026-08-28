@@ -1,5 +1,3 @@
-'use client';
-
 import { useState } from 'react';
 import { SKIP_REASONS } from '../model/types';
 import type { AdhdDetail, SlotView } from '../model/assessment';

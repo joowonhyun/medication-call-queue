@@ -1,5 +1,3 @@
-'use client';
-
 import type { Patient } from '../model/types';
 import type { PatientAssessment } from '../model/assessment';
 import { useIncrementalReveal } from '../hooks/useIncrementalReveal';

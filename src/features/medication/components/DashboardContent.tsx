@@ -1,5 +1,3 @@
-'use client';
-
 import { useMemo } from 'react';
 import { generatePatients, generateLogs } from '../data/mockData';
 import { useDoseStore } from '../store/doseStore';

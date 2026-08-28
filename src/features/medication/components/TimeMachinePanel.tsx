@@ -1,5 +1,3 @@
-'use client';
-
 import { useState } from 'react';
 import { useClockStore, makeAnchor } from '@/shared/clock/clockStore';
 import { setFailNext, getFailNext } from '../data/fakeApi';

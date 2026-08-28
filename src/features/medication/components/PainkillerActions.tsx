@@ -1,5 +1,3 @@
-'use client';
-
 import { useState } from 'react';
 import type { PainkillerDetail } from '../model/assessment';
 import { fmtTime } from '@/shared/clock/clockStore';

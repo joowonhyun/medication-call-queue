@@ -1,5 +1,3 @@
-'use client';
-
 import { useDoseStore } from '../store/doseStore';
 
 export const UndoToast = () => {

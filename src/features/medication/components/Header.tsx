@@ -1,5 +1,3 @@
-'use client';
-
 import { useClockStore, fmtTime } from '@/shared/clock/clockStore';
 
 export const Header = ({ onRefresh }: { onRefresh: () => void }) => {
