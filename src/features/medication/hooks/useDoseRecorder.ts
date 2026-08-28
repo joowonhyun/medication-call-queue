@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
-import type { DoseLog, Patient } from '../model/types';
-import { useDoseStore } from '../store/doseStore';
+import type { DoseLog, Patient } from '@/features/medication/model/types';
+import { useDoseStore } from '@/features/medication/store/doseStore';
 import { useClockStore } from '@/shared/clock/clockStore';
 import { nextLogId } from '@/shared/utils/id';
 

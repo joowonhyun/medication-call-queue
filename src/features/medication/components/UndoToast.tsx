@@ -1,4 +1,4 @@
-import { useDoseStore } from '../store/doseStore';
+import { useDoseStore } from '@/features/medication/store/doseStore';
 
 export const UndoToast = () => {
   const { pendingUndo, error, undoLast, dismissError } = useDoseStore();

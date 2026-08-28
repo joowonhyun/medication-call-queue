@@ -19,6 +19,17 @@
       {
         "allowArrowFunctions": true
       }
+    ],
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "regex": "^\\.\\./",
+            "message": "부모 경로 대신 @/ 절대경로를 쓴다."
+          }
+        ]
+      }
     ]
   }
 }

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { useDoseStore } from './doseStore';
-import { setFailNext } from '../data/fakeApi';
-import type { DoseLog } from '../model/types';
+import { setFailNext } from '@/features/medication/data/fakeApi';
+import type { DoseLog } from '@/features/medication/model/types';
 
 const log: DoseLog = { id: 'l1', patientId: 'pt-1', status: 'TAKEN', at: 1000, source: 'CAREGIVER', slotTime: '08:00' };
 

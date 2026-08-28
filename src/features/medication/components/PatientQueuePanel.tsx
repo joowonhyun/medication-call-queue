@@ -1,6 +1,6 @@
-import type { Patient } from '../model/types';
-import type { PatientAssessment } from '../model/assessment';
-import { useIncrementalReveal } from '../hooks/useIncrementalReveal';
+import type { Patient } from '@/features/medication/model/types';
+import type { PatientAssessment } from '@/features/medication/model/assessment';
+import { useIncrementalReveal } from '@/features/medication/hooks/useIncrementalReveal';
 import { PatientCard } from './PatientCard';
 
 /** 이 화면의 본체 — 현황판이 아니라 처리 대기열이다. 위에서부터 눌러 비운다. */

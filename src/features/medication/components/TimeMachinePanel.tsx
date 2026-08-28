@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useClockStore, makeAnchor } from '@/shared/clock/clockStore';
-import { setFailNext, getFailNext } from '../data/fakeApi';
+import { setFailNext, getFailNext } from '@/features/medication/data/fakeApi';
 
 const H = 3_600_000;
 const DAY = 24 * H;

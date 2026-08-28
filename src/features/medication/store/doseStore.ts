@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import type { DoseLog } from '../model/types';
-import { recordDose, deleteDose } from '../data/fakeApi';
+import type { DoseLog } from '@/features/medication/model/types';
+import { recordDose, deleteDose } from '@/features/medication/data/fakeApi';
 
 const UNDO_WINDOW_MS = 5000;
 

@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { assessPatient, compareAssessments, GRACE_MS } from './assessment';
 import type { AdhdPatient, PainkillerPatient, DoseLog } from './types';
-import { makeAnchor, startOfDay, slotToMs } from '../../../shared/clock/clockStore';
+import { makeAnchor } from '@/shared/clock/clockStore';
+import { startOfDay, slotToMs } from '@/shared/clock/time';
 
 const anchor = makeAnchor(new Date(2026, 7, 28)); // 로컬 08-28 09:30 고정
 const ds = startOfDay(anchor);

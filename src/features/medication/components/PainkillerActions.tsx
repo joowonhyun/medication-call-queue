@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import type { PainkillerDetail } from '../model/assessment';
-import { fmtTime } from '@/shared/clock/clockStore';
-import type { DoseEntry } from '../hooks/useDoseRecorder';
+import type { PainkillerDetail } from '@/features/medication/model/assessment';
+import { fmtTime } from '@/shared/clock/time';
+import type { DoseEntry } from '@/features/medication/hooks/useDoseRecorder';
 import { BTN_ACK, BTN_DANGER, BTN_NEUTRAL, BTN_PRIMARY } from './buttonStyles';
 
 export const PainkillerActions = ({

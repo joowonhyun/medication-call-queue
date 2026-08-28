@@ -1,7 +1,7 @@
-import type { Patient, AdhdPatient, PainkillerPatient, DoseLog } from '../model/types';
-import { SKIP_REASONS } from '../model/types';
-import { startOfDay, slotToMs } from '../../../shared/clock/clockStore';
-import { GRACE_MS } from '../model/assessment';
+import type { Patient, AdhdPatient, PainkillerPatient, DoseLog } from '@/features/medication/model/types';
+import { SKIP_REASONS } from '@/features/medication/model/types';
+import { startOfDay, slotToMs } from '@/shared/clock/time';
+import { GRACE_MS } from '@/features/medication/model/assessment';
 
 // mulberry32 — 시드 고정 PRNG. Math.random 금지(재현성).
 const mulberry32 = (seed: number) => () => {

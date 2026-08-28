@@ -1,9 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useDashboard } from './useDashboard';
-import { useDoseStore } from '../store/doseStore';
-import { useClockStore, makeAnchor, startOfDay, slotToMs } from '@/shared/clock/clockStore';
-import type { AdhdPatient, DoseLog, Patient } from '../model/types';
+import { useDoseStore } from '@/features/medication/store/doseStore';
+import { useClockStore, makeAnchor } from '@/shared/clock/clockStore';
+import { startOfDay, slotToMs } from '@/shared/clock/time';
+import type { AdhdPatient, DoseLog, Patient } from '@/features/medication/model/types';
 
 const anchor = makeAnchor(new Date(2026, 7, 28)); // 09:30
 const ds = startOfDay(anchor);

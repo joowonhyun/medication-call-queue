@@ -1,4 +1,5 @@
-import { useClockStore, fmtTime } from '@/shared/clock/clockStore';
+import { useClockStore } from '@/shared/clock/clockStore';
+import { fmtTime } from '@/shared/clock/time';
 
 export const Header = ({ onRefresh }: { onRefresh: () => void }) => {
   const now = useClockStore((s) => s.now);

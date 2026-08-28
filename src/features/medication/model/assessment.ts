@@ -1,5 +1,5 @@
 import type { Patient, AdhdPatient, PainkillerPatient, DoseLog } from './types';
-import { startOfDay, slotToMs, fmtTime } from '../../../shared/clock/clockStore';
+import { startOfDay, slotToMs, fmtTime } from '@/shared/clock/time';
 
 export const GRACE_MS = 60 * 60_000; // 슬롯 후 60분까지 DUE(알람이 일하는 시간), 이후 UNVERIFIED (D8)
 

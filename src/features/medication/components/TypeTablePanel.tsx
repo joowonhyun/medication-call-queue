@@ -1,4 +1,4 @@
-import type { DashboardStats } from '../model/stats';
+import type { DashboardStats } from '@/features/medication/model/stats';
 import { formatRate } from '@/shared/utils/format';
 import { Panel } from './Panel';
 

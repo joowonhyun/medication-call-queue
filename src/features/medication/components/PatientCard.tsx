@@ -1,6 +1,6 @@
-import type { Patient } from '../model/types';
-import type { PatientAssessment } from '../model/assessment';
-import { useDoseRecorder } from '../hooks/useDoseRecorder';
+import type { Patient } from '@/features/medication/model/types';
+import type { PatientAssessment } from '@/features/medication/model/assessment';
+import { useDoseRecorder } from '@/features/medication/hooks/useDoseRecorder';
 import { AdhdSlotList } from './AdhdSlotList';
 import { PainkillerActions } from './PainkillerActions';
 

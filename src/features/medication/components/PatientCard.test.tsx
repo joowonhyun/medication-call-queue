@@ -1,10 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { PatientCard } from './PatientCard';
-import { assessPatient } from '../model/assessment';
-import { useDoseStore } from '../store/doseStore';
-import { useClockStore, makeAnchor } from '../../../shared/clock/clockStore';
-import type { AdhdPatient } from '../model/types';
+import { assessPatient } from '@/features/medication/model/assessment';
+import { useDoseStore } from '@/features/medication/store/doseStore';
+import { useClockStore, makeAnchor } from '@/shared/clock/clockStore';
+import type { AdhdPatient } from '@/features/medication/model/types';
 
 const anchor = makeAnchor(new Date(2026, 7, 28));
 const patient: AdhdPatient = { id: 'pt-1', name: '김가온', age: 62, medName: '아토목세틴', type: 'ADHD', slots: ['08:00'] };

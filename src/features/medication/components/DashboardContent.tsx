@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
-import { generatePatients, generateLogs } from '../data/mockData';
-import { useDoseStore } from '../store/doseStore';
+import { generatePatients, generateLogs } from '@/features/medication/data/mockData';
+import { useDoseStore } from '@/features/medication/store/doseStore';
 import { useClockStore } from '@/shared/clock/clockStore';
-import { useDashboard } from '../hooks/useDashboard';
+import { useDashboard } from '@/features/medication/hooks/useDashboard';
 import { Header } from './Header';
 import { StatTiles } from './StatTiles';
 import { TypeTablePanel } from './TypeTablePanel';

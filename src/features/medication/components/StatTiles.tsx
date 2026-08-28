@@ -1,5 +1,5 @@
-import type { AttentionLevel } from '../model/assessment';
-import type { DashboardStats } from '../model/stats';
+import type { AttentionLevel } from '@/features/medication/model/assessment';
+import type { DashboardStats } from '@/features/medication/model/stats';
 
 // 값 하나짜리 지표는 차트가 아니라 타일이다.
 // 목록이 이미 위험순으로 정렬돼 있어서 "조치 필요만 보기"는 곧 목록 맨 위를 보는 것과 같다.

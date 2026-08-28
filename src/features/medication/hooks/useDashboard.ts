@@ -1,15 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
-import type { Patient } from '../model/types';
-import { assessPatient, compareAssessments, type PatientAssessment } from '../model/assessment';
-import { summarize } from '../model/stats';
-import { useDoseStore } from '../store/doseStore';
+import { useMemo } from 'react';
+import type { Patient } from '@/features/medication/model/types';
+import { assessPatient, type PatientAssessment } from '@/features/medication/model/assessment';
+import { summarize } from '@/features/medication/model/stats';
+import { useDoseStore } from '@/features/medication/store/doseStore';
 import { useClockStore } from '@/shared/clock/clockStore';
+import { useSortSnapshot } from './useSortSnapshot';
 
 /**
- * 대시보드의 파생 상태를 한 곳에서 만든다.
- * - 판정/집계는 (환자, 로그, 현재 시각)의 파생값이라 저장하지 않고 매번 계산한다.
- * - 정렬 순서만 스냅샷으로 굳힌다 — 체크한 직후 행이 튀면 오탭이 난다 (D5).
- *   재정렬 트리거는 명시적 새로고침과 가상 시간 변경뿐이다.
+ * 대시보드가 화면에 필요로 하는 것들을 한 번에 묶어 준다.
+ * 판정·집계는 (환자, 로그, 현재 시각)의 파생값이라 저장하지 않고 매번 계산하고,
+ * 순서만 useSortSnapshot이 굳힌다.
  */
 export const useDashboard = (patients: Patient[]) => {
   const logs = useDoseStore((s) => s.logs);
@@ -21,19 +21,7 @@ export const useDashboard = (patients: Patient[]) => {
   );
 
   const stats = useMemo(() => summarize(patients, assessments), [patients, assessments]);
-
-  const [order, setOrder] = useState<string[]>([]);
-  const resort = () => {
-    // oxlint-disable-next-line react/set-state-in-effect -- 순서를 '굳히는' 것이 목적이라 렌더 중 파생값으로 만들면 안 된다
-    setOrder(
-      [...patients]
-        .sort((a, b) => compareAssessments(assessments.get(a.id)!, assessments.get(b.id)!))
-        .map((p) => p.id),
-    );
-  };
-
-  // 시간이 바뀌면 판정 자체가 달라지므로 순서도 다시 잡는다.
-  useEffect(resort, [now]); // oxlint-disable-line react-hooks/exhaustive-deps -- 스냅샷은 시간이 바뀔 때만 다시 뜬다
+  const { order, resort } = useSortSnapshot(patients, assessments, now);
 
   return { assessments, stats, order, resort };
-}
+};

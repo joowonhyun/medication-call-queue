@@ -39,17 +39,19 @@ flowchart TD
 src/
 ├── app/                      # App Router: layout, page, 디자인 토큰(globals.css)
 ├── shared/
-│   ├── clock/                # 가상 시계 (앱에서 유일하게 실제 시계를 만지는 곳)
-│   └── utils/                # 표시 포맷·id 생성 같은 순수 유틸
+│   ├── clock/                # clockStore(상태·앵커, 실제 시계를 만지는 유일한 곳) + time(순수 시간 계산)
+│   └── utils/                # 표시 포맷 같은 순수 유틸
 └── features/medication/
-    ├── model/                # 타입 + 판정 순수 함수(assessment) + 집계 순수 함수(stats)
+    ├── model/                # 타입 + 판정(assessment) + 집계(stats). 전부 순수 함수, React를 모른다
     ├── data/                 # 시드 고정 mock 생성기, 가짜 API
-    ├── store/                # 복약 로그 스토어 (낙관적 업데이트/롤백/undo)
-    ├── hooks/                # 화면 로직: useDashboard(판정·집계·정렬 스냅샷), useDoseRecorder(대리 기록)
-    └── components/           # 표시 전용 컴포넌트 (타일·패널·차트·카드)
+    ├── store/                # 복약 로그 (낙관적 업데이트/롤백/undo/중복 차단)
+    ├── hooks/                # useDashboard(조립) · useSortSnapshot(순서) · useDoseRecorder(대리 기록) · useIncrementalReveal(점진 노출)
+    └── components/           # 표시 전용 (타일·패널·카드·슬롯 행)
 ```
 
-컴포넌트는 그리는 일만 합니다. 판정·집계·정렬 스냅샷은 `useDashboard`, 기록 생성은 `useDoseRecorder`가 맡고, 그 아래의 규칙은 전부 `model/`의 순수 함수에 있습니다. 카드도 껍데기(`PatientCard`)와 유형별 본문(`AdhdSlotList`, `PainkillerActions`)으로 나눠, 유형이 늘어날 때 카드를 건드리지 않게 했습니다.
+컴포넌트는 그리는 일만 합니다. 화면 상태는 훅이, 규칙은 `model/`의 순수 함수가 가집니다 — 훅도 한 가지씩만 맡아서, 순서를 굳히는 일은 `useSortSnapshot`, 대리 기록은 `useDoseRecorder`, 목록을 이어 붙이는 일은 `useIncrementalReveal`이 하고 `useDashboard`는 그것들을 조립만 합니다. 카드도 껍데기(`PatientCard`) → 유형별 본문(`AdhdSlotList` / `PainkillerActions`) → 한 줄(`SlotRow`)로 나눠, "사유를 고르는 중인가" 같은 줄 단위 상태가 목록으로 새어 나오지 않게 했습니다.
+
+파일 간 참조는 `@/` 절대경로만 씁니다(같은 폴더는 `./`). 부모 경로(`../`)는 린트로 막아 뒀습니다 — 파일을 옮길 때마다 경로가 깨지고, 리뷰에서 어느 계층 파일인지 읽히지 않기 때문입니다.
 
 `page.tsx`는 서버 컴포넌트지만 화면 자체는 클라이언트에서만 그립니다. 시계 앵커가 '실행 시각'에서 나오기 때문에 서버에서 미리 그린 화면과 값이 어긋나고, 외부 데이터가 없는 이 과제에서 서버 렌더로 얻을 것이 없기 때문입니다. 마운트 게이트를 `Dashboard`에 두고 본체를 자식(`DashboardContent`)으로 내린 것도 같은 이유입니다 — zustand는 하이드레이션 렌더에서 현재 상태가 아니라 초기 상태를 돌려주기 때문에, 게이트를 같은 컴포넌트에 두면 정렬 스냅샷이 '로그 0건' 기준으로 굳어 첫 화면 순서가 통째로 틀어집니다.
 
