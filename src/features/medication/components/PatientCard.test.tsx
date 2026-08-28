@@ -35,6 +35,20 @@ describe('PatientCard', () => {
     expect(logs[0].slotTime).toBe('08:00');
   });
 
+  it('사유를 고르다 취소하면 아무것도 기록되지 않고 원래 버튼으로 돌아온다', () => {
+    const a = assessPatient(patient, [], anchor);
+    render(<ul><PatientCard patient={patient} assessment={a} /></ul>);
+    fireEvent.click(screen.getByText('건너뜀'));
+    expect(screen.getByText('외출 중')).toBeTruthy();
+
+    fireEvent.click(screen.getByText('취소'));
+
+    expect(useDoseStore.getState().logs).toHaveLength(0);
+    expect(screen.queryByText('외출 중')).toBeNull();
+    expect(screen.getByText('건너뜀')).toBeTruthy();
+    expect(screen.getByText('먹었음')).toBeTruthy();
+  });
+
   it('건너뜀은 사유 선택을 거친다', () => {
     const a = assessPatient(patient, [], anchor);
     render(<ul><PatientCard patient={patient} assessment={a} /></ul>);
