@@ -12,7 +12,7 @@ class FakeObserver {
   disconnect() {}
 }
 
-function Harness({ total, step }: { total: number; step?: number }) {
+const Harness = ({ total, step }: { total: number; step?: number }) => {
   const { count, remaining, sentinelRef } = useIncrementalReveal(total, step);
   return (
     <div>

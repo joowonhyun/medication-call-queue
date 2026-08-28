@@ -18,7 +18,7 @@ import { TimeMachinePanel } from './TimeMachinePanel';
 const patients = generatePatients();
 useDoseStore.getState().seed(generateLogs(patients, useClockStore.getState().now));
 
-export function DashboardContent() {
+export const DashboardContent = () => {
   const { assessments, stats, order, resort } = useDashboard(patients);
   const byId = useMemo(() => new Map(patients.map((p) => [p.id, p])), []);
 

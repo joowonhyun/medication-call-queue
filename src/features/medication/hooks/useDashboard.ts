@@ -13,7 +13,7 @@ import { useClockStore } from '@/shared/clock/clockStore';
  * - 정렬 순서만 스냅샷으로 굳힌다 — 체크한 직후 행이 튀면 오탭이 난다 (D5).
  *   재정렬 트리거는 명시적 새로고침과 가상 시간 변경뿐이다.
  */
-export function useDashboard(patients: Patient[]) {
+export const useDashboard = (patients: Patient[]) => {
   const logs = useDoseStore((s) => s.logs);
   const now = useClockStore((s) => s.now);
 

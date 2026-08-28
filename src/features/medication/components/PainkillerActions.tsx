@@ -6,7 +6,7 @@ import { fmtTime } from '@/shared/clock/clockStore';
 import type { DoseEntry } from '../hooks/useDoseRecorder';
 import { BTN_ACK, BTN_DANGER, BTN_NEUTRAL, BTN_PRIMARY } from './buttonStyles';
 
-export function PainkillerActions({
+export const PainkillerActions = ({
   detail,
   isUrgent,
   record,
@@ -14,7 +14,7 @@ export function PainkillerActions({
   detail: PainkillerDetail;
   isUrgent: boolean;
   record: (entry: DoseEntry) => void;
-}) {
+}) => {
   // 마찰은 한 곳에만 둔다 — 간격이 안 된 복용을 대신 기록하는 순간 (D4).
   const [confirmEarly, setConfirmEarly] = useState(false);
 

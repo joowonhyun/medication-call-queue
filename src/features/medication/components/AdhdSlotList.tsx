@@ -26,7 +26,7 @@ const slotNote = (slot: SlotView) =>
     .filter(Boolean)
     .join(' · ');
 
-export function AdhdSlotList({ detail, record }: { detail: AdhdDetail; record: (entry: DoseEntry) => void }) {
+export const AdhdSlotList = ({ detail, record }: { detail: AdhdDetail; record: (entry: DoseEntry) => void }) => {
   // 사유를 고르는 중인 슬롯. 카드 밖으로 나갈 상태가 아니라 여기서 들고 있는다.
   const [skipTarget, setSkipTarget] = useState<string | null>(null);
 

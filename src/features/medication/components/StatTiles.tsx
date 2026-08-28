@@ -11,7 +11,7 @@ const TILES = [
   { level: 'DONE', label: '완료', tone: 'text-success' },
 ] as const satisfies readonly { level: AttentionLevel; label: string; tone: string }[];
 
-export function StatTiles({ stats }: { stats: DashboardStats }) {
+export const StatTiles = ({ stats }: { stats: DashboardStats }) => {
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {TILES.map(({ level, label, tone }) => (

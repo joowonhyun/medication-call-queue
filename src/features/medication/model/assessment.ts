@@ -48,7 +48,7 @@ const todayLogs = (logs: DoseLog[], now: number) => {
 };
 
 // ADHD: 고정 스케줄 — 확인 필요·지연이 위험 (P5)
-function assessAdhd(p: AdhdPatient, logs: DoseLog[], now: number): PatientAssessment {
+const assessAdhd = (p: AdhdPatient, logs: DoseLog[], now: number): PatientAssessment => {
   const ds = startOfDay(now);
   const today = todayLogs(logs, now);
 
@@ -94,7 +94,7 @@ function assessAdhd(p: AdhdPatient, logs: DoseLog[], now: number): PatientAssess
 }
 
 // PRN: 필요시 복용 — 과다·간격 미달이 위험, 미복용은 정상 (P5)
-function assessPainkiller(p: PainkillerPatient, logs: DoseLog[], now: number): PatientAssessment {
+const assessPainkiller = (p: PainkillerPatient, logs: DoseLog[], now: number): PatientAssessment => {
   const today = todayLogs(logs, now);
   const taken = today.filter((l) => l.status === 'TAKEN').sort((a, b) => a.at - b.at);
 
@@ -145,7 +145,7 @@ function assessPainkiller(p: PainkillerPatient, logs: DoseLog[], now: number): P
   };
 }
 
-export function assessPatient(p: Patient, logs: DoseLog[], now: number): PatientAssessment {
+export const assessPatient = (p: Patient, logs: DoseLog[], now: number): PatientAssessment => {
   const mine = logs.filter((l) => l.patientId === p.id);
   return p.type === 'ADHD' ? assessAdhd(p, mine, now) : assessPainkiller(p, mine, now);
 }

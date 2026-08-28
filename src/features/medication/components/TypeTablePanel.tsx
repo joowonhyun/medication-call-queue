@@ -8,7 +8,7 @@ const rateChip = (rate: number | null) => {
   return <span className={`rounded-btn px-2 py-1 text-[13px] font-bold tabular-nums ${tone}`}>{(rate * 100).toFixed(1)}%</span>;
 };
 
-export function TypeTablePanel({ stats }: { stats: DashboardStats }) {
+export const TypeTablePanel = ({ stats }: { stats: DashboardStats }) => {
   return (
     <Panel title="유형별 현황" caption={`오늘 ${stats.handled}/${stats.passed}회 처리 · ${formatRate(stats.rate)}`}>
       <div className="-mx-1 overflow-x-auto">

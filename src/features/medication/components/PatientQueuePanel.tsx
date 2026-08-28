@@ -6,7 +6,7 @@ import { useIncrementalReveal } from '../hooks/useIncrementalReveal';
 import { PatientCard } from './PatientCard';
 
 /** 이 화면의 본체 — 현황판이 아니라 처리 대기열이다. 위에서부터 눌러 비운다. */
-export function PatientQueuePanel({
+export const PatientQueuePanel = ({
   patients,
   order,
   assessments,
@@ -14,7 +14,7 @@ export function PatientQueuePanel({
   patients: Map<string, Patient>;
   order: string[];
   assessments: Map<string, PatientAssessment>;
-}) {
+}) => {
   const { count, remaining, sentinelRef } = useIncrementalReveal(order.length);
 
   return (

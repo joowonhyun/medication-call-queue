@@ -24,7 +24,7 @@ const PRN_RULES = [
   { medName: '트라마돌', minIntervalHours: 6, maxDailyDoses: 2 },
 ];
 
-export function generatePatients(count = 36, seed = 20260828): Patient[] {
+export const generatePatients = (count = 36, seed = 20260828): Patient[] => {
   const rnd = mulberry32(seed);
   return Array.from({ length: count }, (_, i) => {
     const name = SURNAMES[Math.floor(rnd() * SURNAMES.length)] + GIVEN[Math.floor(rnd() * GIVEN.length)];
@@ -38,7 +38,7 @@ export function generatePatients(count = 36, seed = 20260828): Patient[] {
   });
 }
 
-export function generateLogs(patients: Patient[], anchor: number, seed = 42): DoseLog[] {
+export const generateLogs = (patients: Patient[], anchor: number, seed = 42): DoseLog[] => {
   const rnd = mulberry32(seed);
   const ds = startOfDay(anchor);
   const logs: DoseLog[] = [];

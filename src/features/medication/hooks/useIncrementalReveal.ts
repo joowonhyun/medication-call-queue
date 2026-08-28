@@ -13,7 +13,7 @@ import { useEffect, useRef, useState } from 'react';
  * 뜬 뒤에야 채워지는데, 개수를 상태 초기값으로 잡으면 "0명" 시점에 굳어버린다.
  * IntersectionObserver가 없는 환경(테스트·구형 브라우저)에서는 전부 노출한다.
  */
-export function useIncrementalReveal(total: number, step = 8) {
+export const useIncrementalReveal = (total: number, step = 8) => {
   const [pages, setPages] = useState(1);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const count = Math.min(pages * step, total);

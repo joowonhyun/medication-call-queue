@@ -12,7 +12,7 @@ import { DashboardContent } from './DashboardContent';
  *    그 시점에 정렬 스냅샷을 뜨면 "로그 0건" 기준으로 굳어 첫 화면 순서가 통째로 틀어진다.
  *    그래서 본체를 자식으로 내려, 본체의 첫 렌더 자체가 하이드레이션 이후가 되게 한다.
  */
-export function Dashboard() {
+export const Dashboard = () => {
   const [mounted, setMounted] = useState(false);
   // oxlint-disable-next-line react/set-state-in-effect -- 하이드레이션 이후를 감지하는 것이 이 effect의 목적이다
   useEffect(() => setMounted(true), []);

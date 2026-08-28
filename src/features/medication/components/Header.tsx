@@ -2,7 +2,7 @@
 
 import { useClockStore, fmtTime } from '@/shared/clock/clockStore';
 
-export function Header({ onRefresh }: { onRefresh: () => void }) {
+export const Header = ({ onRefresh }: { onRefresh: () => void }) => {
   const now = useClockStore((s) => s.now);
   const d = new Date(now);
 

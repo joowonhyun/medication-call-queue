@@ -2,7 +2,7 @@
 
 import { useDoseStore } from '../store/doseStore';
 
-export function UndoToast() {
+export const UndoToast = () => {
   const { pendingUndo, error, undoLast, dismissError } = useDoseStore();
   if (!pendingUndo && !error) return null;
 

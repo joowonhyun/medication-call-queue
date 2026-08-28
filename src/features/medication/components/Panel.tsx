@@ -1,4 +1,4 @@
-export function Panel({
+export const Panel = ({
   title,
   caption,
   children,
@@ -8,7 +8,7 @@ export function Panel({
   caption?: string;
   children: React.ReactNode;
   className?: string;
-}) {
+}) => {
   return (
     <section className={`min-w-0 rounded-card bg-surface p-5 shadow-card ${className}`}>
       <div className="flex items-baseline gap-2">

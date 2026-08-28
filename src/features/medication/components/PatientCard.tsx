@@ -24,7 +24,7 @@ const LEVEL_ACCENT = {
 
 const LEVEL_LABEL = { URGENT: '조치 필요', WATCH: '주의', OK: '정상', DONE: '완료' } as const;
 
-export function PatientCard({ patient, assessment }: { patient: Patient; assessment: PatientAssessment }) {
+export const PatientCard = ({ patient, assessment }: { patient: Patient; assessment: PatientAssessment }) => {
   const { record } = useDoseRecorder(patient);
 
   return (

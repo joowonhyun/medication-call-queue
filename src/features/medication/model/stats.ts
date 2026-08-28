@@ -25,7 +25,7 @@ export interface DashboardStats {
   prnViolations: number;
 }
 
-export function summarize(patients: Patient[], assessments: Map<string, PatientAssessment>): DashboardStats {
+export const summarize = (patients: Patient[], assessments: Map<string, PatientAssessment>): DashboardStats => {
   const levels: Record<AttentionLevel, number> = { URGENT: 0, WATCH: 0, OK: 0, DONE: 0 };
   let handled = 0;
   let passed = 0;

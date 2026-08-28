@@ -7,7 +7,7 @@ import { setFailNext, getFailNext } from '../data/fakeApi';
 const H = 3_600_000;
 const DAY = 24 * H;
 
-export function TimeMachinePanel() {
+export const TimeMachinePanel = () => {
   const { advance, setNow } = useClockStore();
   const [failArmed, setFailArmed] = useState(getFailNext());
   const toggleFail = () => {
