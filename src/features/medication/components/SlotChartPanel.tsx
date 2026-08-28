@@ -1,5 +1,6 @@
 import type { SlotStatus } from '../model/assessment';
 import { SLOT_SERIES, type DashboardStats } from '../model/stats';
+import { formatRate } from '@/shared/utils/format';
 import { Panel } from './Panel';
 
 // 색은 상태색이다(카테고리 아님). 복용=파랑/확인 필요=빨강/복용 시간=주황 조합은
@@ -28,7 +29,7 @@ export function SlotChartPanel({ stats }: { stats: DashboardStats }) {
   })).filter((t) => t.n > 0);
 
   return (
-    <Panel title="시간대별 복약 현황" caption="ADHD 고정 스케줄 기준">
+    <Panel title="시간대별 복약 현황" caption={`오늘 ${stats.handled}/${stats.passed}회 처리 · ${formatRate(stats.rate)}`}>
       <ul className="space-y-4">
         {stats.bars.map((bar) => (
           <li key={bar.time}>
