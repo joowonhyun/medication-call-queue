@@ -1,0 +1,8 @@
+import type { NextConfig } from 'next';
+
+// 정적 SPA로 내보낸다 — 서버 로직이 없는 과제 제약(외부 API/DB 없음)에 맞고,
+// 어디에 올리든 같은 결과가 나온다.
+// agentRules: Next가 자동 생성하는 AGENTS.md/CLAUDE.md는 제출물에 불필요하다.
+const nextConfig: NextConfig = { output: 'export', agentRules: false };
+
+export default nextConfig;
