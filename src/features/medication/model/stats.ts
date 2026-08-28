@@ -1,18 +1,8 @@
 import type { Patient } from './types';
-import type { AttentionLevel, PatientAssessment, SlotStatus } from './assessment';
+import type { AttentionLevel, PatientAssessment } from './assessment';
 
 // 집계도 판정과 같은 규칙을 쓴다 — 화면마다 숫자가 어긋나지 않도록
 // assessPatient의 결과만 입력으로 받는다 (원본 로그를 다시 해석하지 않는다).
-
-export const SLOT_SERIES = ['TAKEN', 'SKIPPED', 'UNVERIFIED', 'DUE', 'UPCOMING'] as const;
-
-export type SlotCounts = Record<SlotStatus, number>;
-
-export interface SlotBar {
-  time: string;
-  counts: SlotCounts;
-  total: number;
-}
 
 export interface TypeRow {
   type: Patient['type'];
@@ -30,17 +20,13 @@ export interface DashboardStats {
   handled: number; // 지난 도즈 중 복용·건너뜀으로 처리된 수
   passed: number; // 이미 지난 도즈 수 (예정 제외)
   rate: number; // handled / passed (지난 도즈가 없으면 1)
-  bars: SlotBar[];
   rows: TypeRow[];
   prnDoses: number;
   prnViolations: number;
 }
 
-const emptyCounts = (): SlotCounts => ({ TAKEN: 0, SKIPPED: 0, UNVERIFIED: 0, DUE: 0, UPCOMING: 0 });
-
 export function summarize(patients: Patient[], assessments: Map<string, PatientAssessment>): DashboardStats {
   const levels: Record<AttentionLevel, number> = { URGENT: 0, WATCH: 0, OK: 0, DONE: 0 };
-  const bars = new Map<string, SlotCounts>();
   let handled = 0;
   let passed = 0;
   let prnDoses = 0;
@@ -66,10 +52,7 @@ export function summarize(patients: Patient[], assessments: Map<string, PatientA
 
     if (a.detail.kind === 'ADHD') {
       for (const slot of a.detail.slots) {
-        const counts = bars.get(slot.time) ?? emptyCounts();
-        counts[slot.status] += 1;
-        bars.set(slot.time, counts);
-
+        // 미래 도즈는 아직 처리 대상이 아니므로 진행률에서 뺀다.
         if (slot.status === 'UPCOMING') continue;
         passed += 1;
         adhdDoses.passed += 1;
@@ -91,9 +74,6 @@ export function summarize(patients: Patient[], assessments: Map<string, PatientA
     handled,
     passed,
     rate: passed > 0 ? handled / passed : 1,
-    bars: [...bars.entries()]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([time, counts]) => ({ time, counts, total: Object.values(counts).reduce((s, n) => s + n, 0) })),
     rows: [...rowOf.values()].filter((r) => r.patients > 0),
     prnDoses,
     prnViolations,

@@ -7,7 +7,6 @@ import { useClockStore } from '@/shared/clock/clockStore';
 import { useDashboard } from '../hooks/useDashboard';
 import { Header } from './Header';
 import { StatTiles } from './StatTiles';
-import { SlotChartPanel } from './SlotChartPanel';
 import { TypeTablePanel } from './TypeTablePanel';
 import { PatientQueuePanel } from './PatientQueuePanel';
 import { UndoToast } from './UndoToast';
@@ -28,10 +27,7 @@ export function DashboardContent() {
       <Header onRefresh={resort} />
       <StatTiles stats={stats} />
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <SlotChartPanel stats={stats} />
-        <TypeTablePanel stats={stats} />
-      </div>
+      <TypeTablePanel stats={stats} />
 
       <PatientQueuePanel patients={byId} order={order} assessments={assessments} />
 

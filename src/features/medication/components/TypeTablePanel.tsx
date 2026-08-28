@@ -1,4 +1,5 @@
 import type { DashboardStats } from '../model/stats';
+import { formatRate } from '@/shared/utils/format';
 import { Panel } from './Panel';
 
 const rateChip = (rate: number | null) => {
@@ -9,7 +10,7 @@ const rateChip = (rate: number | null) => {
 
 export function TypeTablePanel({ stats }: { stats: DashboardStats }) {
   return (
-    <Panel title="유형별 현황" caption="유형마다 위험 방향이 다르다">
+    <Panel title="유형별 현황" caption={`오늘 ${stats.handled}/${stats.passed}회 처리 · ${formatRate(stats.rate)}`}>
       <div className="-mx-1 overflow-x-auto">
         <table className="w-full min-w-[420px] border-collapse text-[13px]">
           <thead>
@@ -40,7 +41,7 @@ export function TypeTablePanel({ stats }: { stats: DashboardStats }) {
       </div>
 
       <p className="mt-4 text-[13px] font-medium text-ink-mute">
-        진통제는 정해진 도즈가 없어 처리율을 세지 않습니다. 오늘 복용 {stats.prnDoses}회 중 간격·한도 위반{' '}
+        유형마다 위험 방향이 다릅니다. 정해진 도즈가 없어 처리율을 세지 않습니다. 오늘 복용 {stats.prnDoses}회 중 간격·한도 위반{' '}
         <span className={stats.prnViolations > 0 ? 'font-bold text-danger' : ''}>{stats.prnViolations}건</span>.
       </p>
     </Panel>
