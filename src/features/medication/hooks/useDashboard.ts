@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect, useMemo, useState } from 'react';
 import type { Patient } from '../model/types';
 import { assessPatient, compareAssessments, type PatientAssessment } from '../model/assessment';

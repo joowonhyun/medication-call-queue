@@ -1,5 +1,3 @@
-'use client';
-
 import { useCallback } from 'react';
 import type { DoseLog, Patient } from '../model/types';
 import { useDoseStore } from '../store/doseStore';
