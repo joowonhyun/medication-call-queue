@@ -46,4 +46,30 @@ describe('doseStore', () => {
     await u;
     expect(useDoseStore.getState().logs).toHaveLength(0); // 성공 유지
   });
+
+  it('같은 가상 시각의 중복 기록은 버린다 — 연타 한 번이 복용 2회가 되면 안 된다', async () => {
+    const first: DoseLog = { id: 'a', patientId: 'p1', status: 'TAKEN', at: 1000, source: 'CAREGIVER' };
+    const second: DoseLog = { ...first, id: 'b' }; // 같은 환자·같은 시각의 두 번째 탭
+
+    const p1 = useDoseStore.getState().addDose(first);
+    const p2 = useDoseStore.getState().addDose(second);
+    expect(useDoseStore.getState().logs).toHaveLength(1); // 두 번째는 저장까지 가지 않는다
+
+    await vi.advanceTimersByTimeAsync(400);
+    await Promise.all([p1, p2]);
+    expect(useDoseStore.getState().logs).toHaveLength(1);
+  });
+
+  it('시각이 다르면 같은 환자라도 별개의 복용으로 남는다', async () => {
+    const first: DoseLog = { id: 'a', patientId: 'p1', status: 'TAKEN', at: 1000, source: 'CAREGIVER' };
+
+    const p1 = useDoseStore.getState().addDose(first);
+    await vi.advanceTimersByTimeAsync(400);
+    await p1;
+    const p2 = useDoseStore.getState().addDose({ ...first, id: 'b', at: 2000 });
+    await vi.advanceTimersByTimeAsync(400);
+    await p2;
+
+    expect(useDoseStore.getState().logs).toHaveLength(2);
+  });
 });

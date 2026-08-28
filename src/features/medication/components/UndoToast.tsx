@@ -7,7 +7,7 @@ export function UndoToast() {
   if (!pendingUndo && !error) return null;
 
   return (
-    <div className="fixed inset-x-5 bottom-28 z-20 mx-auto flex max-w-md items-center gap-3 rounded-card bg-ink px-5 py-4 text-white shadow-card">
+    <div role="status" aria-live="polite" className="fixed inset-x-5 bottom-28 z-20 mx-auto flex max-w-md items-center gap-3 rounded-card bg-ink px-5 py-4 text-white shadow-card">
       {error ? (
         <>
           <span className="text-[15px] font-medium">{error}</span>

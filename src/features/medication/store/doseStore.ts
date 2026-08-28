@@ -24,6 +24,15 @@ export const useDoseStore = create<DoseState>((set, get) => ({
   seed: (logs) => set({ logs, pendingUndo: null, error: null }),
 
   addDose: async (log) => {
+    // 같은 가상 시각에 같은 기록이 또 들어오면 버린다.
+    // 시계가 멈춰 있으므로 연타(같은 버튼 두 번)는 항상 같은 at으로 도착하고,
+    // 두 번째 탭은 첫 탭의 결과가 반영되기 전 화면을 보고 눌린 것이다.
+    // 진통제에서 이걸 막지 않으면 오탭 한 번이 '복용 2회 + 간격 미달 위반'을 만든다.
+    const duplicate = get().logs.some(
+      (l) => l.patientId === log.patientId && l.status === log.status && l.slotTime === log.slotTime && l.at === log.at,
+    );
+    if (duplicate) return;
+
     set((s) => ({ logs: [...s.logs, log], error: null })); // 낙관적 반영
     try {
       await recordDose(log);
