@@ -5,7 +5,7 @@ import { fmtTime } from '@/shared/clock/time';
 import { BTN_ACK, BTN_PRIMARY } from './buttonStyles';
 import { EarlyDoseConfirm } from './EarlyDoseConfirm';
 
-/** 진통제 카드의 처리 영역 — 오늘 복용 상황과, 그 상황에서 가능한 동작. */
+/** 진통제 카드의 처리 영역: 오늘 복용 상황과, 그 상황에서 가능한 동작. */
 export const PainkillerActions = ({
   detail,
   isUrgent,
@@ -39,7 +39,7 @@ export const PainkillerActions = ({
         />
       ) : (
         <div className="mt-2 flex gap-2">
-          {/* 이미 벌어진 위반은 복약 체크로 닫을 수 없다 — 확인함으로 닫는다 (D10) */}
+          {/* 이미 벌어진 위반은 복약 체크로 닫을 수 없다. 확인함으로 닫는다 (D10) */}
           {isUrgent && (
             <button className={`${BTN_ACK} flex-1`} onClick={() => record({ status: 'ACK' })}>
               확인함

@@ -4,7 +4,7 @@ import type { AttentionLevel, PatientAssessment } from './types';
 import { todayLogs } from './todayLogs';
 
 /**
- * PRN(필요시 복용): 위험 방향이 ADHD와 반대다 — 안 먹은 것은 정상이고,
+ * PRN(필요시 복용): 위험 방향이 ADHD와 반대다. 안 먹은 것은 정상이고,
  * 너무 자주(간격 미달)·너무 많이(한도 초과) 먹는 것이 문제다 (P5).
  */
 export const assessPainkiller = (p: PainkillerPatient, logs: DoseLog[], now: number): PatientAssessment => {
@@ -23,7 +23,7 @@ export const assessPainkiller = (p: PainkillerPatient, logs: DoseLog[], now: num
   const nextAllowedAt = last && now < last.at + intervalMs ? last.at + intervalMs : null;
 
   // 확인함(ACK)으로 큐에서 가라앉히고, 확인 이후 새 복용이 생기면 다시 올라온다 (D10).
-  // '이후'는 시각이 아니라 기록 순서로 본다 — 가상 시계는 멈춰 있어서 ACK와 그 다음 복용의
+  // '이후'는 시각이 아니라 기록 순서로 본다. 가상 시계는 멈춰 있어서 ACK와 그 다음 복용의
   // at 이 같은 값일 수 있고(둘 다 now), 그러면 시각 비교로는 순서를 알 수 없다.
   const lastAckIdx = today.findLastIndex((l) => l.status === 'ACK');
   const lastTakenIdx = today.findLastIndex((l) => l.status === 'TAKEN');

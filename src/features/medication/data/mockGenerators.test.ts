@@ -20,7 +20,7 @@ describe('mock 생성기', () => {
     expect(p.some((x) => x.type === 'PAINKILLER')).toBe(true);
   });
 
-  it('모든 로그는 앵커의 "오늘" 안, 앵커 이전 시각이다 (상대 오프셋 — D7)', () => {
+  it('모든 로그는 앵커의 "오늘" 안, 앵커 이전 시각이다 (상대 오프셋, D7)', () => {
     const p = generatePatients();
     const logs = generateLogs(p, anchor);
     const ds = startOfDay(anchor);

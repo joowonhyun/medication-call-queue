@@ -6,7 +6,7 @@ import { applyDemoScenarios } from './demoScenarios';
 import { mulberry32 } from './rng';
 
 /**
- * 오늘의 복약 기록. 절대 날짜가 아니라 앵커(실행일 09:30) 상대 오프셋으로 만든다 —
+ * 오늘의 복약 기록. 절대 날짜가 아니라 앵커(실행일 09:30) 상대 오프셋으로 만든다.
  * 평가 시점·시간대와 무관하게 같은 화면이 나와야 하기 때문이다 (D7).
  */
 export const generateLogs = (patients: Patient[], anchor: number, seed = 42): DoseLog[] => {

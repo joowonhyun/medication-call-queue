@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: '담당 환자의 오늘 복약 상태를 확인하고 바로 처리하는 담당자용 대시보드',
 };
 
-// 기준 뷰포트 390px, 한 손 조작 — 확대 없이 읽히는 크기로 그린다.
+// 기준 뷰포트 390px, 한 손 조작: 확대 없이 읽히는 크기로 그린다.
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#f2f4f6' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

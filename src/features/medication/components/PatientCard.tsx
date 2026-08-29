@@ -6,7 +6,7 @@ import { AdhdSlotList } from './AdhdSlotList';
 import { LevelChip } from './LevelChip';
 import { PainkillerActions } from './PainkillerActions';
 
-// 카드 면은 전부 흰색이다. 상태는 카드 색이 아니라 칩과 왼쪽 액센트로 말한다 —
+// 카드 면은 전부 흰색이다. 상태는 카드 색이 아니라 칩과 왼쪽 액센트로 말한다.
 // 36명 중 6명이 문제일 때 색 면적을 넓히면 나머지가 안 보인다.
 const LEVEL_ACCENT = {
   URGENT: 'before:bg-danger',

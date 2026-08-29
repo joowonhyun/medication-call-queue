@@ -47,7 +47,7 @@ describe('doseStore', () => {
     expect(useDoseStore.getState().logs).toHaveLength(0); // 성공 유지
   });
 
-  it('같은 가상 시각의 중복 기록은 버린다 — 연타 한 번이 복용 2회가 되면 안 된다', async () => {
+  it('같은 가상 시각의 중복 기록은 버린다. 연타 한 번이 복용 2회가 되면 안 된다', async () => {
     const first: DoseLog = { id: 'a', patientId: 'p1', status: 'TAKEN', at: 1000, source: 'CAREGIVER' };
     const second: DoseLog = { ...first, id: 'b' }; // 같은 환자·같은 시각의 두 번째 탭
 
@@ -73,7 +73,7 @@ describe('doseStore', () => {
     expect(useDoseStore.getState().logs).toHaveLength(2);
   });
 
-  it('actions 객체는 상태가 바뀌어도 그대로다 — 컴포넌트가 액션 때문에 리렌더되지 않는다', async () => {
+  it('actions 객체는 상태가 바뀌어도 그대로다. 컴포넌트가 액션 때문에 리렌더되지 않는다', async () => {
     const before = useDoseStore.getState().actions;
     const p = useDoseStore.getState().actions.addDose(log);
     await vi.advanceTimersByTimeAsync(400);

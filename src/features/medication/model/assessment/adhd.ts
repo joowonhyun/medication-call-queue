@@ -4,7 +4,7 @@ import { GRACE_MS, type AttentionLevel, type PatientAssessment, type SlotView } 
 import { todayLogs } from './todayLogs';
 
 /**
- * ADHD: 고정 스케줄 — 안 먹는 것·늦는 것이 위험이다 (P5).
+ * ADHD(고정 스케줄)는 안 먹는 것·늦는 것이 위험이다 (P5).
  * 유예 안(DUE)은 알람이 일하는 시간이라 담당자의 개입 대상이 아니고,
  * 유예를 넘긴 무기록만 '확인 필요'로 올린다.
  */

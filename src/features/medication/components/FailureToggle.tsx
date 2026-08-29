@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { getFailNext, setFailNext } from '@/features/medication/data/fakeApi';
 
-/** 저장 실패를 일부러 만든다 — 롤백이 실제로 도는지 평가자가 직접 볼 수 있어야 한다. */
+/** 저장 실패를 일부러 만든다. 롤백이 실제로 도는지 평가자가 직접 볼 수 있어야 한다. */
 export const FailureToggle = () => {
   const [armed, setArmed] = useState(getFailNext());
 

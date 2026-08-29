@@ -3,7 +3,7 @@ import type { PatientAssessment } from '@/features/medication/model/assessment/t
 import { useIncrementalReveal } from '@/features/medication/hooks/useIncrementalReveal';
 import { PatientCard } from './PatientCard';
 
-/** 이 화면의 본체 — 현황판이 아니라 처리 대기열이다. 위에서부터 눌러 비운다. */
+/** 이 화면의 본체: 현황판이 아니라 처리 대기열이다. 위에서부터 눌러 비운다. */
 export const PatientQueuePanel = ({
   patients,
   order,
@@ -31,7 +31,7 @@ export const PatientQueuePanel = ({
       </ul>
 
       <div ref={sentinelRef} className="h-1" aria-hidden />
-      {/* 끝을 알려주지 않으면 "내가 다 본 게 맞나"가 남는다 — 3분 안에 끝내야 하는 화면에서 그 의심이 가장 비싸다. */}
+      {/* 끝을 알려주지 않으면 "내가 다 본 게 맞나"가 남는다. 3분 안에 끝내야 하는 화면에서 그 의심이 가장 비싸다. */}
       <p className="py-4 text-center text-[13px] font-medium text-ink-mute">
         {remaining > 0 ? `${remaining}명 더 불러오는 중…` : `여기까지입니다 · 담당 환자 ${order.length}명 전부 확인`}
       </p>

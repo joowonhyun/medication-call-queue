@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { fmtTime, slotToMs, startOfDay } from './time';
 
-// 시간 계산은 고정값으로 검증한다 — 타임존만 바꾸는 테스트는 거짓 초록.
+// 시간 계산은 고정값으로 검증한다. 타임존만 바꾸는 테스트는 거짓 초록.
 const noon = new Date(2026, 7, 28, 12, 34).getTime();
 
 describe('시간 유틸', () => {

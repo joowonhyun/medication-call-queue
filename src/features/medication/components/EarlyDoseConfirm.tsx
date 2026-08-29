@@ -1,7 +1,7 @@
 import { BTN_DANGER, BTN_NEUTRAL } from './buttonStyles';
 
 /**
- * 화면에서 유일하게 마찰을 두는 곳 — 간격이 안 된 복용을 대신 기록하려 할 때 (D4).
+ * 화면에서 유일하게 마찰을 두는 곳: 간격이 안 된 복용을 대신 기록하려 할 때 (D4).
  * 일상 동작에는 확인창을 두지 않는다.
  */
 export const EarlyDoseConfirm = ({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }) => (

@@ -1,5 +1,5 @@
 /**
- * mulberry32 — 시드 고정 PRNG.
+ * mulberry32: 시드 고정 PRNG.
  * Math.random을 쓰면 새로고침마다 화면이 달라져 "며칠 뒤 다시 열어도 같은 화면"이 깨진다.
  */
 export const mulberry32 = (seed: number) => () => {

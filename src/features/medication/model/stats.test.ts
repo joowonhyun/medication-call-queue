@@ -19,7 +19,7 @@ const build = (patients: Patient[], logs: DoseLog[]) =>
   summarize(patients, new Map(patients.map((p) => [p.id, assessPatient(p, logs, anchor)])));
 
 describe('summarize', () => {
-  it('미래 도즈는 처리율에서 빠진다 — 아침에 저녁 약을 안 먹은 것으로 세지 않는다', () => {
+  it('미래 도즈는 처리율에서 빠진다. 아침에 저녁 약을 안 먹은 것으로 세지 않는다', () => {
     const patients = [adhd('a1', ['08:00', '19:00']), adhd('a2', ['08:00'])];
     const s = build(patients, [taken('a1', slotToMs(ds, '08:05'), '08:00')]);
 

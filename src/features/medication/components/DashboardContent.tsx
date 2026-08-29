@@ -11,7 +11,7 @@ import { PatientQueuePanel } from './PatientQueuePanel';
 import { UndoToast } from './UndoToast';
 import { DemoPanel } from './DemoPanel';
 
-// 앵커 시점 기준으로 오늘 로그를 만든다 (앵커 상대 오프셋 — D7).
+// 앵커 시점 기준으로 오늘 로그를 만든다 (앵커 상대 오프셋, D7).
 // 첫 렌더 전에 채운다: 정렬 스냅샷이 마운트 effect에서 떠지기 때문에,
 // effect로 seed하면 스냅샷이 "로그 0건" 기준으로 굳어 첫 화면 순서가 틀어진다.
 const patients = generatePatients();

@@ -48,7 +48,7 @@ describe('ADHD 판정', () => {
     expect(a.level).toBe('WATCH');
   });
 
-  it('SKIPPED는 처리된 것 — 확인 필요 아님', () => {
+  it('SKIPPED는 처리된 것. 확인 필요 아님', () => {
     const log: DoseLog = { id: 'l1', patientId: 'p1', status: 'SKIPPED', at: slotToMs(ds, '08:10'), source: 'CAREGIVER', slotTime: '08:00', skipReason: '외출 중' };
     const a = assessPatient(adhd(['08:00']), [log], anchor);
     expect(a.level).not.toBe('URGENT');
