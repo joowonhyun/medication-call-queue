@@ -37,16 +37,16 @@ flowchart TD
 
 | 층 | 위치 | 하는 일 |
 |---|---|---|
-| 규칙 | `model/assessment/` `model/stats.ts` | 판정·집계. **순수 함수, React를 모른다** |
+| 규칙 | `model/assessment/` `model/stats.ts` | 판정과 집계. **순수 함수, React를 모른다** |
 | 시간 | `shared/clock/` | `clockStore`(상태·앵커) + `time`(순수 계산) |
-| 데이터 | `data/` | 시드 고정 생성기 · 가짜 API(지연·실패) |
-| 상태 | `store/` | 로그 슬라이스(logs·undo·error) + `actions` 한 덩어리 |
-| 화면 로직 | `hooks/` | 조립 · 정렬 스냅샷 · 대리 기록 · 점진 노출 (하나씩만) |
+| 데이터 | `data/` | 시드 고정 생성기, 가짜 API(지연과 실패) |
+| 상태 | `store/` | 로그 슬라이스(logs, undo, error) + `actions` 한 덩어리 |
+| 화면 로직 | `hooks/` | 조립, 정렬 스냅샷, 대리 기록, 점진 노출을 하나씩만 |
 | 표시 | `components/` | 그리기만 |
 
 ### 판정 로직을 왜 순수 함수 한 곳에 뒀나
 
-정렬·요약 타일·유형별 표·카드가 **모두 같은 판정을 씁니다.** 한 곳에 없으면 화면마다 숫자가 어긋납니다.
+정렬과 요약 타일, 유형별 표, 카드가 **모두 같은 판정을 씁니다.** 한 곳에 없으면 화면마다 숫자가 어긋납니다.
 스토어에 저장하지 않은 이유는 판정이 `(환자, 로그, 현재 시각)`의 **파생값**이기 때문입니다. 저장하는 순간 시간이 흘러 낡습니다.
 `now`를 인자로 받아야 타임존·실행 시점과 무관하게 테스트되고, 화면의 가상 시간 제어와도 자연히 연결됩니다.
 
@@ -127,17 +127,17 @@ React Compiler만으로는 목록 리렌더가 줄지 않았습니다(리스트 
 <details>
 <summary>리뷰 근거 인용</summary>
 
-- **도즈 단위**: "I have to take them **4 times per day**" / "He takes meds **6 times a day**"
-- **위험 방향이 반대**: 진통제 "Helps me not take them **too often** ... properly spaced" ↔ ADHD "preventing medication **procrastination**"
-- **건너뜀 사유를 따로 수집**: "it even ask if I skip like **why, what's the reason**"
-- **대리 관리는 실제 패턴**: "keep **my husband** on track. I have it on my phone"
-- **마찰 최소화**: "too many unnecessary clicks and confirmations"(3★), "**너무 복잡함**"(1★)
+- **도즈 단위**: "I have to take them 4 times per day" / "He takes meds 6 times a day"
+- **위험 방향이 반대**: 진통제 "Helps me not take them too often ... properly spaced" ↔ ADHD "preventing medication procrastination"
+- **건너뜀 사유를 따로 수집**: "it even ask if I skip like why, what's the reason"
+- **대리 관리는 실제 패턴**: "keep my husband on track. I have it on my phone"
+- **마찰 최소화**: "too many unnecessary clicks and confirmations"(3★), "너무 복잡함"(1★)
 - **시간대 버그**: "Going in between time zones causes alarms to disappear ... makes the app useless"(1★)
 </details>
 
-그 밖에, **담당자 체크는 `source:'CAREGIVER'` 대리 기록**으로 저장해 카드에 표시하고, 데이터는 절대 날짜가 아니라 **앵커(실행일 09:30) 상대 오프셋**으로 생성해 며칠 뒤 다른 시간대에서 열어도 화면이 성립합니다. 검색·통계 차트·다크모드·로그인·페이지네이션은 넣지 않았습니다.
+그 밖에, **담당자 체크는 `source:'CAREGIVER'` 대리 기록**으로 저장해 카드에 표시하고, 데이터는 절대 날짜가 아니라 **앵커(실행일 09:30) 상대 오프셋**으로 생성해 며칠 뒤 다른 시간대에서 열어도 화면이 성립합니다. 검색, 통계 차트, 다크모드, 로그인, 페이지네이션은 넣지 않았습니다.
 
-**이 화면은 의료 판단 도구가 아닙니다.** "지금 먹여도 되는가"는 화면이 결정하지 않습니다. 마지막 복용 시각·다음 가능 시각·오늘 횟수라는 **사실을 드러내는 데까지가 화면의 일**이고, 판단은 사람이 합니다. 그래서 간격이 안 됐을 때도 기록을 막지 않고 "그래도 기록할까요?"라고 묻기만 합니다.
+**이 화면은 의료 판단 도구가 아닙니다.** "지금 먹여도 되는가"는 화면이 결정하지 않습니다. 마지막 복용 시각, 다음 가능 시각, 오늘 횟수라는 **사실을 드러내는 데까지가 화면의 일**이고, 판단은 사람이 합니다. 그래서 간격이 안 됐을 때도 기록을 막지 않고 "그래도 기록할까요?"라고 묻기만 합니다.
 
 **이 화면이 만드는 데이터**: 환자 앱은 '먹었다/안 먹었다'까지만 압니다. 담당자가 통화 후 남기는 기록은 그다음 질문인 **'왜 안 먹었는가'**(증상 / 생활 패턴 / 약 수급)에 답합니다. 그래서 사유를 자유 입력이 아니라 고정 선택지로 뒀습니다. 집계되지 않는 텍스트는 다음 판단에 쓰이지 못합니다.
 
@@ -165,7 +165,7 @@ React Compiler만으로는 목록 리렌더가 줄지 않았습니다(리스트 
 | 버튼 색 = 동작 성격 | 파랑=닫는 동작 · 흰색=중립 · 주황=닫히지 않는 시도 · 연빨강=위반 확인 · 진빨강=강행 기록 |
 | 터치 | 처리 버튼 높이 48px, 본문 16px (사용자 40~60대) |
 
-**색은 눈으로 고르지 않았습니다.** 복용(파랑)·확인 필요(빨강)·복용 시간(주황)을 색각 이상(deutan·tritan) 시뮬레이션으로 검증해 채택했고, 처음 쓰려던 초록-빨강은 deutan에서 구분되지 않아 버렸습니다. 어느 상태든 색 옆에 글자 라벨이 함께 있습니다.
+**색은 눈으로 고르지 않았습니다.** 복용(파랑), 확인 필요(빨강), 복용 시간(주황)을 색각 이상(deutan·tritan) 시뮬레이션으로 검증해 채택했고, 처음 쓰려던 초록-빨강은 deutan에서 구분되지 않아 버렸습니다. 어느 상태든 색 옆에 글자 라벨이 함께 있습니다.
 
 ## AI 활용 방식
 
