@@ -1,12 +1,7 @@
 import type { DashboardStats } from '@/features/medication/model/stats';
 import { formatRate } from '@/shared/utils/format';
 import { Panel } from './Panel';
-
-const rateChip = (rate: number | null) => {
-  if (rate === null) return <span className="text-[13px] font-medium text-ink-mute">—</span>;
-  const tone = rate >= 0.9 ? 'bg-success-bg text-success' : rate >= 0.6 ? 'bg-warn-bg text-warn' : 'bg-danger-bg text-danger';
-  return <span className={`rounded-btn px-2 py-1 text-[13px] font-bold tabular-nums ${tone}`}>{(rate * 100).toFixed(1)}%</span>;
-};
+import { RateChip } from './RateChip';
 
 export const TypeTablePanel = ({ stats }: { stats: DashboardStats }) => {
   return (
@@ -33,7 +28,9 @@ export const TypeTablePanel = ({ stats }: { stats: DashboardStats }) => {
                 <td className={`px-1 py-3 text-right font-bold tabular-nums ${r.watch > 0 ? 'text-warn' : 'text-ink-mute'}`}>{r.watch}</td>
                 <td className="px-1 py-3 text-right font-medium tabular-nums text-ink-sub">{r.ok}</td>
                 <td className="px-1 py-3 text-right font-medium tabular-nums text-ink-sub">{r.done}</td>
-                <td className="px-1 py-3 text-right">{rateChip(r.rate)}</td>
+                <td className="px-1 py-3 text-right">
+                  <RateChip rate={r.rate} />
+                </td>
               </tr>
             ))}
           </tbody>

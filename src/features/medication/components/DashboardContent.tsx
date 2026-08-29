@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { generatePatients, generateLogs } from '@/features/medication/data/mockData';
+import { generateLogs } from '@/features/medication/data/mockLogs';
+import { generatePatients } from '@/features/medication/data/mockPatients';
 import { useDoseStore } from '@/features/medication/store/doseStore';
 import { useClockStore } from '@/shared/clock/clockStore';
 import { useDashboard } from '@/features/medication/hooks/useDashboard';
@@ -8,7 +9,7 @@ import { StatTiles } from './StatTiles';
 import { TypeTablePanel } from './TypeTablePanel';
 import { PatientQueuePanel } from './PatientQueuePanel';
 import { UndoToast } from './UndoToast';
-import { TimeMachinePanel } from './TimeMachinePanel';
+import { DemoPanel } from './DemoPanel';
 
 // 앵커 시점 기준으로 오늘 로그를 만든다 (앵커 상대 오프셋 — D7).
 // 첫 렌더 전에 채운다: 정렬 스냅샷이 마운트 effect에서 떠지기 때문에,
@@ -30,7 +31,7 @@ export const DashboardContent = () => {
       <PatientQueuePanel patients={byId} order={order} assessments={assessments} />
 
       <UndoToast />
-      <TimeMachinePanel />
+      <DemoPanel />
     </div>
   );
 }

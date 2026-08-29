@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { assessPatient, compareAssessments, GRACE_MS } from './assessment';
-import type { AdhdPatient, PainkillerPatient, DoseLog } from './types';
+import { assessPatient, compareAssessments, GRACE_MS } from './index';
+import type { AdhdPatient, PainkillerPatient, DoseLog } from '@/features/medication/model/types';
 import { makeAnchor } from '@/shared/clock/clockStore';
 import { startOfDay, slotToMs } from '@/shared/clock/time';
 

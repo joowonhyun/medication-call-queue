@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { generatePatients, generateLogs } from './mockData';
+import { generatePatients } from './mockPatients';
+import { generateLogs } from './mockLogs';
 import { makeAnchor } from '@/shared/clock/clockStore';
 import { startOfDay } from '@/shared/clock/time';
 
 const anchor = makeAnchor(new Date(2026, 7, 28));
 
-describe('mockData', () => {
+describe('mock 생성기', () => {
   it('같은 시드는 같은 결과 (재현성)', () => {
     expect(generatePatients(36, 1)).toEqual(generatePatients(36, 1));
     const p = generatePatients(36, 1);
