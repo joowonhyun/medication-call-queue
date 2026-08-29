@@ -12,9 +12,9 @@ describe('clockStore', () => {
   it('advance/setNow가 now를 갱신한다', () => {
     const anchor = makeAnchor(base);
     useClockStore.setState({ now: anchor });
-    useClockStore.getState().advance(3_600_000);
+    useClockStore.getState().actions.advance(3_600_000);
     expect(useClockStore.getState().now).toBe(anchor + 3_600_000);
-    useClockStore.getState().setNow(anchor);
+    useClockStore.getState().actions.setNow(anchor);
     expect(useClockStore.getState().now).toBe(anchor);
   });
 });

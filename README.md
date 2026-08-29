@@ -47,10 +47,12 @@ src/
     │   ├── stats.ts          # 집계 (판정 결과만 입력으로 받는다)
     │   └── types.ts
     ├── data/                 # rng(시드 고정) · mockPatients · mockLogs · demoScenarios(필수 케이스 보장) · fakeApi
-    ├── store/                # 복약 로그 (낙관적 업데이트/롤백/undo/중복 차단)
+    ├── store/                # 복약 로그. 슬라이스(logs · undo · error) + actions 한 덩어리
     ├── hooks/                # useDashboard(조립) · useSortSnapshot(순서) · useDoseRecorder(대리 기록) · useIncrementalReveal(점진 노출)
     └── components/           # 표시 전용 (타일·패널·카드·슬롯 행·데모 조작부)
 ```
+
+스토어도 같은 원칙을 따릅니다. `doseStore`는 쌓기(`logsSlice`)·되돌리기(`undoSlice`)·실패 알림(`errorSlice`) 슬라이스로 나뉘고, 액션은 전부 `actions` 한 덩어리로 모읍니다 — 컴포넌트가 값은 좁게 구독하고(`(s) => s.pendingUndo`) 액션은 한 번에 꺼내 쓰되, `actions` 객체가 교체되지 않아 액션 때문에 리렌더되지 않습니다(테스트로 고정).
 
 컴포넌트는 그리는 일만 합니다. 화면 상태는 훅이, 규칙은 `model/`의 순수 함수가 가집니다 — 훅도 한 가지씩만 맡아서, 순서를 굳히는 일은 `useSortSnapshot`, 대리 기록은 `useDoseRecorder`, 목록을 이어 붙이는 일은 `useIncrementalReveal`이 하고 `useDashboard`는 그것들을 조립만 합니다. 카드도 껍데기(`PatientCard`) → 유형별 본문(`AdhdSlotList` / `PainkillerActions`) → 한 줄(`SlotRow`)로 나눠, "사유를 고르는 중인가" 같은 줄 단위 상태가 목록으로 새어 나오지 않게 했습니다.
 

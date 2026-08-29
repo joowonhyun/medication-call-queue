@@ -13,12 +13,12 @@ beforeEach(() => {
 
 describe('doseStore', () => {
   it('addDose는 즉시 반영된다 (낙관적)', () => {
-    void useDoseStore.getState().addDose(log);
+    void useDoseStore.getState().actions.addDose(log);
     expect(useDoseStore.getState().logs).toHaveLength(1); // API 응답 전
   });
 
   it('성공 시 로그 유지 + undo 대기 등록, 5초 후 undo 창 닫힘', async () => {
-    const p = useDoseStore.getState().addDose(log);
+    const p = useDoseStore.getState().actions.addDose(log);
     await vi.advanceTimersByTimeAsync(400);
     await p;
     expect(useDoseStore.getState().pendingUndo?.id).toBe('l1');
@@ -29,7 +29,7 @@ describe('doseStore', () => {
 
   it('실패 시 롤백 + 에러 노출', async () => {
     setFailNext(true);
-    const p = useDoseStore.getState().addDose(log);
+    const p = useDoseStore.getState().actions.addDose(log);
     await vi.advanceTimersByTimeAsync(400);
     await p;
     expect(useDoseStore.getState().logs).toHaveLength(0);
@@ -37,10 +37,10 @@ describe('doseStore', () => {
   });
 
   it('undoLast는 낙관적으로 제거하고, 삭제 실패 시 복원한다', async () => {
-    const p = useDoseStore.getState().addDose(log);
+    const p = useDoseStore.getState().actions.addDose(log);
     await vi.advanceTimersByTimeAsync(400);
     await p;
-    const u = useDoseStore.getState().undoLast();
+    const u = useDoseStore.getState().actions.undoLast();
     expect(useDoseStore.getState().logs).toHaveLength(0); // 즉시 제거
     await vi.advanceTimersByTimeAsync(400);
     await u;
@@ -51,8 +51,8 @@ describe('doseStore', () => {
     const first: DoseLog = { id: 'a', patientId: 'p1', status: 'TAKEN', at: 1000, source: 'CAREGIVER' };
     const second: DoseLog = { ...first, id: 'b' }; // 같은 환자·같은 시각의 두 번째 탭
 
-    const p1 = useDoseStore.getState().addDose(first);
-    const p2 = useDoseStore.getState().addDose(second);
+    const p1 = useDoseStore.getState().actions.addDose(first);
+    const p2 = useDoseStore.getState().actions.addDose(second);
     expect(useDoseStore.getState().logs).toHaveLength(1); // 두 번째는 저장까지 가지 않는다
 
     await vi.advanceTimersByTimeAsync(400);
@@ -63,13 +63,37 @@ describe('doseStore', () => {
   it('시각이 다르면 같은 환자라도 별개의 복용으로 남는다', async () => {
     const first: DoseLog = { id: 'a', patientId: 'p1', status: 'TAKEN', at: 1000, source: 'CAREGIVER' };
 
-    const p1 = useDoseStore.getState().addDose(first);
+    const p1 = useDoseStore.getState().actions.addDose(first);
     await vi.advanceTimersByTimeAsync(400);
     await p1;
-    const p2 = useDoseStore.getState().addDose({ ...first, id: 'b', at: 2000 });
+    const p2 = useDoseStore.getState().actions.addDose({ ...first, id: 'b', at: 2000 });
     await vi.advanceTimersByTimeAsync(400);
     await p2;
 
     expect(useDoseStore.getState().logs).toHaveLength(2);
+  });
+
+  it('actions 객체는 상태가 바뀌어도 그대로다 — 컴포넌트가 액션 때문에 리렌더되지 않는다', async () => {
+    const before = useDoseStore.getState().actions;
+    const p = useDoseStore.getState().actions.addDose(log);
+    await vi.advanceTimersByTimeAsync(400);
+    await p;
+
+    expect(useDoseStore.getState().logs).toHaveLength(1);
+    expect(useDoseStore.getState().actions).toBe(before);
+  });
+
+  it('먼저 건 undo 타이머가 뒤이은 기록의 실행 취소를 지우지 않는다', async () => {
+    const first = useDoseStore.getState().actions.addDose(log);
+    await vi.advanceTimersByTimeAsync(400);
+    await first;
+
+    await vi.advanceTimersByTimeAsync(1000); // 첫 타이머가 아직 살아 있는 동안
+    const second = useDoseStore.getState().actions.addDose({ ...log, id: 'l2', at: 2000 });
+    await vi.advanceTimersByTimeAsync(400);
+    await second;
+
+    await vi.advanceTimersByTimeAsync(4000); // 첫 기록의 5초가 지나는 시점
+    expect(useDoseStore.getState().pendingUndo?.id).toBe('l2'); // 두 번째 기록의 창은 살아 있어야 한다
   });
 });

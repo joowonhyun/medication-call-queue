@@ -5,14 +5,21 @@ import { create } from 'zustand';
 export const makeAnchor = (base: Date = new Date()) =>
   new Date(base.getFullYear(), base.getMonth(), base.getDate(), 9, 30).getTime();
 
-interface ClockState {
-  now: number;
+interface ClockActions {
   setNow: (ms: number) => void;
   advance: (ms: number) => void;
 }
 
-export const useClockStore = create<ClockState>((set) => ({
+export interface ClockStore {
+  now: number;
+  actions: ClockActions;
+}
+
+// 관심사가 하나뿐이라 슬라이스로 나누지 않는다. 액션을 모으는 규약만 doseStore와 맞춘다.
+export const useClockStore = create<ClockStore>((set) => ({
   now: makeAnchor(),
-  setNow: (now) => set({ now }),
-  advance: (ms) => set((s) => ({ now: s.now + ms })),
+  actions: {
+    setNow: (now) => set({ now }),
+    advance: (ms) => set((s) => ({ now: s.now + ms })),
+  },
 }));

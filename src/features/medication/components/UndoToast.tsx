@@ -1,7 +1,9 @@
 import { useDoseStore } from '@/features/medication/store/doseStore';
 
 export const UndoToast = () => {
-  const { pendingUndo, error, undoLast, dismissError } = useDoseStore();
+  const pendingUndo = useDoseStore((s) => s.pendingUndo);
+  const error = useDoseStore((s) => s.error);
+  const { undoLast, dismissError } = useDoseStore((s) => s.actions);
   if (!pendingUndo && !error) return null;
 
   return (

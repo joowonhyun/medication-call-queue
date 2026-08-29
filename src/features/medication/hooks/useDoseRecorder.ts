@@ -12,7 +12,7 @@ export type DoseEntry = Omit<DoseLog, 'id' | 'patientId' | 'source' | 'at'>;
  */
 export const useDoseRecorder = (patient: Patient) => {
   const now = useClockStore((s) => s.now);
-  const addDose = useDoseStore((s) => s.addDose);
+  const addDose = useDoseStore((s) => s.actions.addDose);
 
   const record = useCallback(
     (entry: DoseEntry) => {
@@ -21,5 +21,5 @@ export const useDoseRecorder = (patient: Patient) => {
     [addDose, now, patient.id],
   );
 
-  return { now, record };
+  return { record };
 }

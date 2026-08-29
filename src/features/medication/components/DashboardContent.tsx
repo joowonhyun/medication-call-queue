@@ -15,7 +15,7 @@ import { DemoPanel } from './DemoPanel';
 // 첫 렌더 전에 채운다: 정렬 스냅샷이 마운트 effect에서 떠지기 때문에,
 // effect로 seed하면 스냅샷이 "로그 0건" 기준으로 굳어 첫 화면 순서가 틀어진다.
 const patients = generatePatients();
-useDoseStore.getState().seed(generateLogs(patients, useClockStore.getState().now));
+useDoseStore.getState().actions.seed(generateLogs(patients, useClockStore.getState().now));
 
 export const DashboardContent = () => {
   const { assessments, stats, order, resort } = useDashboard(patients);
