@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { SKIP_REASONS } from '@/features/medication/model/types';
 import type { SlotView } from '@/features/medication/model/assessment';
 import type { DoseEntry } from '@/features/medication/hooks/useDoseRecorder';
 import { fmtTime } from '@/shared/clock/time';
 import { BTN_ATTEMPT, BTN_NEUTRAL, BTN_PRIMARY } from './buttonStyles';
+import { SkipReasonPicker } from './SkipReasonPicker';
 
 const SLOT_LABEL = { TAKEN: '복용', SKIPPED: '건너뜀', UNVERIFIED: '확인 필요', DUE: '복용 시간', UPCOMING: '예정' } as const;
 
@@ -39,32 +39,13 @@ export const SlotRow = ({ slot, record }: { slot: SlotView; record: (entry: Dose
 
       {actionable &&
         (skipping ? (
-          <div className="mt-2">
-            {/* 사유를 고르다 말고 빠져나올 길이 있어야 한다 — 잘못 눌렀다고 기록을 남기게 두지 않는다. */}
-            <div className="flex items-center gap-2">
-              <span className="text-[13px] font-medium text-ink-mute">건너뛰는 이유</span>
-              <button
-                className="ml-auto -my-1 h-12 px-2 text-[13px] font-semibold text-ink-mute active:text-ink-sub"
-                onClick={() => setSkipping(false)}
-              >
-                취소
-              </button>
-            </div>
-            <div className="flex gap-2">
-              {SKIP_REASONS.map((reason) => (
-                <button
-                  key={reason}
-                  className={`${BTN_NEUTRAL} flex-1 px-1 text-[13px]`}
-                  onClick={() => {
-                    record({ status: 'SKIPPED', slotTime: slot.time, skipReason: reason });
-                    setSkipping(false);
-                  }}
-                >
-                  {reason}
-                </button>
-              ))}
-            </div>
-          </div>
+          <SkipReasonPicker
+            onPick={(reason) => {
+              record({ status: 'SKIPPED', slotTime: slot.time, skipReason: reason });
+              setSkipping(false);
+            }}
+            onCancel={() => setSkipping(false)}
+          />
         ) : (
           <div className="mt-2 flex gap-2">
             <button className={`${BTN_PRIMARY} flex-1`} onClick={() => record({ status: 'TAKEN', slotTime: slot.time })}>

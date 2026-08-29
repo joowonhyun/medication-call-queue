@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { assessPatient, compareAssessments, GRACE_MS } from './index';
+import { assessPatient, compareAssessments, GRACE_MS, type PatientAssessment } from './index';
 import type { AdhdPatient, PainkillerPatient, DoseLog } from '@/features/medication/model/types';
 import { makeAnchor } from '@/shared/clock/clockStore';
 import { startOfDay, slotToMs } from '@/shared/clock/time';
@@ -12,6 +12,17 @@ const adhd = (slots: string[]): AdhdPatient =>
 
 const prn = (minIntervalHours = 6, maxDailyDoses = 4): PainkillerPatient =>
   ({ id: 'p2', name: '이나래', age: 55, medName: '이부프로펜', type: 'PAINKILLER', minIntervalHours, maxDailyDoses });
+
+// detail은 판별 유니온이다. 테스트에서도 any로 뭉개지 않고 kind로 좁힌다.
+const adhdDetail = (a: PatientAssessment) => {
+  if (a.detail.kind !== 'ADHD') throw new Error('ADHD 판정이 아니다');
+  return a.detail;
+};
+
+const prnDetail = (a: PatientAssessment) => {
+  if (a.detail.kind !== 'PAINKILLER') throw new Error('진통제 판정이 아니다');
+  return a.detail;
+};
 
 const taken = (patientId: string, at: number, slotTime?: string): DoseLog =>
   ({ id: `l${at}`, patientId, status: 'TAKEN', at, source: 'PATIENT', slotTime });
@@ -26,7 +37,7 @@ describe('ADHD 판정', () => {
   it('유예(60분) 지난 무기록 슬롯은 UNVERIFIED → URGENT', () => {
     const a = assessPatient(adhd(['08:00']), [], anchor); // 09:30 > 09:00
     expect(a.level).toBe('URGENT');
-    expect((a.detail as any).slots[0].status).toBe('UNVERIFIED');
+    expect(adhdDetail(a).slots[0].status).toBe('UNVERIFIED');
   });
 
   it('슬롯 후 60분 이내면 DUE → WATCH (확인 필요로 세지 않는다)', () => {
@@ -44,8 +55,8 @@ describe('ADHD 판정', () => {
   it('UNREACHED는 항목을 닫지 않고(URGENT 유지) 시도 시각만 남기며, 미시도 URGENT보다 아래로 정렬된다 (D9/D11)', () => {
     const tried = assessPatient(adhd(['08:00']), [unreached('p1', slotToMs(ds, '09:10'), '08:00')], anchor);
     expect(tried.level).toBe('URGENT');
-    expect((tried.detail as any).slots[0].status).toBe('UNVERIFIED');
-    expect((tried.detail as any).slots[0].attemptedAt).toBe(slotToMs(ds, '09:10'));
+    expect(adhdDetail(tried).slots[0].status).toBe('UNVERIFIED');
+    expect(adhdDetail(tried).slots[0].attemptedAt).toBe(slotToMs(ds, '09:10'));
     expect(tried.attempted).toBe(true);
     expect(tried.reasons).toContain('연락 시도 09:10');
 
@@ -69,7 +80,7 @@ describe('PRN(진통제) 판정', () => {
     const logs = [taken('p2', slotToMs(ds, '06:00')), taken('p2', slotToMs(ds, '08:00'))]; // 2h < 6h
     const a = assessPatient(prn(6, 4), logs, anchor);
     expect(a.level).toBe('URGENT');
-    expect((a.detail as any).intervalViolations).toBe(1);
+    expect(prnDetail(a).intervalViolations).toBe(1);
   });
 
   it('한도 도달 → WATCH, 한도 초과 → URGENT', () => {
@@ -86,7 +97,7 @@ describe('PRN(진통제) 판정', () => {
     const acked = assessPatient(prn(6, 4), [...violation, ack('p2', slotToMs(ds, '09:00'))], anchor);
     expect(acked.level).toBe('WATCH');
     expect(acked.reasons).toContain('확인함 09:00');
-    expect((acked.detail as any).ackedAt).toBe(slotToMs(ds, '09:00'));
+    expect(prnDetail(acked).ackedAt).toBe(slotToMs(ds, '09:00'));
 
     const again = assessPatient(prn(6, 4), [...violation, ack('p2', slotToMs(ds, '09:00')), taken('p2', slotToMs(ds, '09:20'))], anchor);
     expect(again.level).toBe('URGENT');
@@ -103,13 +114,13 @@ describe('PRN(진통제) 판정', () => {
 
   it('날짜 경계: 어제 로그는 오늘 카운트에서 제외', () => {
     const a = assessPatient(prn(), [taken('p2', ds - 3_600_000)], anchor); // 어제 23:00
-    expect((a.detail as any).dosesToday).toBe(0);
+    expect(prnDetail(a).dosesToday).toBe(0);
   });
 
   it('nextAllowedAt: 마지막 복용 + 간격', () => {
     const last = slotToMs(ds, '08:00');
     const a = assessPatient(prn(6, 4), [taken('p2', last)], anchor);
-    expect((a.detail as any).nextAllowedAt).toBe(last + 6 * 3_600_000);
+    expect(prnDetail(a).nextAllowedAt).toBe(last + 6 * 3_600_000);
   });
 });
 

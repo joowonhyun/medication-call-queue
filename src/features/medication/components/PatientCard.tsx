@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { Patient } from '@/features/medication/model/types';
 import type { PatientAssessment } from '@/features/medication/model/assessment';
 import { useDoseRecorder } from '@/features/medication/hooks/useDoseRecorder';
@@ -14,7 +15,7 @@ const LEVEL_ACCENT = {
   DONE: 'before:bg-transparent',
 } as const;
 
-export const PatientCard = ({ patient, assessment }: { patient: Patient; assessment: PatientAssessment }) => {
+const PatientCardView = ({ patient, assessment }: { patient: Patient; assessment: PatientAssessment }) => {
   const { record } = useDoseRecorder(patient);
 
   return (
@@ -48,3 +49,5 @@ export const PatientCard = ({ patient, assessment }: { patient: Patient; assessm
     </li>
   );
 };
+
+export const PatientCard = memo(PatientCardView);
