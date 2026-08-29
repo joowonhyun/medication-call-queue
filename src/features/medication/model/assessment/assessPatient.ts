@@ -8,14 +8,3 @@ export const assessPatient = (p: Patient, logs: DoseLog[], now: number): Patient
   const mine = logs.filter((l) => l.patientId === p.id);
   return p.type === 'ADHD' ? assessAdhd(p, mine, now) : assessPainkiller(p, mine, now);
 };
-
-export { compareAssessments } from './compare';
-export { GRACE_MS } from './types';
-export type {
-  AdhdDetail,
-  AttentionLevel,
-  PainkillerDetail,
-  PatientAssessment,
-  SlotStatus,
-  SlotView,
-} from './types';

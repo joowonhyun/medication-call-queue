@@ -1,4 +1,4 @@
-import type { AttentionLevel } from '@/features/medication/model/assessment';
+import type { AttentionLevel } from '@/features/medication/model/assessment/types';
 
 const CHIP = {
   URGENT: 'bg-danger-bg text-danger',

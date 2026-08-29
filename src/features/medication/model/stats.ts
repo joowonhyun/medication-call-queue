@@ -1,5 +1,5 @@
 import type { Patient } from './types';
-import type { AttentionLevel, PatientAssessment } from './assessment';
+import type { AttentionLevel, PatientAssessment } from '@/features/medication/model/assessment/types';
 
 // 집계도 판정과 같은 규칙을 쓴다 — 화면마다 숫자가 어긋나지 않도록
 // assessPatient의 결과만 입력으로 받는다 (원본 로그를 다시 해석하지 않는다).

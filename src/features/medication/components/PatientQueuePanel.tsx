@@ -1,5 +1,5 @@
 import type { Patient } from '@/features/medication/model/types';
-import type { PatientAssessment } from '@/features/medication/model/assessment';
+import type { PatientAssessment } from '@/features/medication/model/assessment/types';
 import { useIncrementalReveal } from '@/features/medication/hooks/useIncrementalReveal';
 import { PatientCard } from './PatientCard';
 

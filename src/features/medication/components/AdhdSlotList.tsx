@@ -1,4 +1,4 @@
-import type { AdhdDetail } from '@/features/medication/model/assessment';
+import type { AdhdDetail } from '@/features/medication/model/assessment/types';
 import type { DoseEntry } from '@/features/medication/hooks/useDoseRecorder';
 import { SlotRow } from './SlotRow';
 

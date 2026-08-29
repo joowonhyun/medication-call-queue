@@ -1,4 +1,4 @@
-import type { AttentionLevel } from '@/features/medication/model/assessment';
+import type { AttentionLevel } from '@/features/medication/model/assessment/types';
 import type { DashboardStats } from '@/features/medication/model/stats';
 
 // 값 하나짜리 지표는 차트가 아니라 타일이다.

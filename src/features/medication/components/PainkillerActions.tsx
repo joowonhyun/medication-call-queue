@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { PainkillerDetail } from '@/features/medication/model/assessment';
+import type { PainkillerDetail } from '@/features/medication/model/assessment/types';
 import type { DoseEntry } from '@/features/medication/hooks/useDoseRecorder';
 import { fmtTime } from '@/shared/clock/time';
 import { BTN_ACK, BTN_PRIMARY } from './buttonStyles';

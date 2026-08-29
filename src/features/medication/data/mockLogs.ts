@@ -1,6 +1,6 @@
 import type { DoseLog, PainkillerPatient, Patient } from '@/features/medication/model/types';
 import { SKIP_REASONS } from '@/features/medication/model/types';
-import { GRACE_MS } from '@/features/medication/model/assessment';
+import { GRACE_MS } from '@/features/medication/model/assessment/types';
 import { slotToMs, startOfDay } from '@/shared/clock/time';
 import { applyDemoScenarios } from './demoScenarios';
 import { mulberry32 } from './rng';

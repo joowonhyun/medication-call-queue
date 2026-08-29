@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Patient } from '@/features/medication/model/types';
-import { compareAssessments, type PatientAssessment } from '@/features/medication/model/assessment';
+import { compareAssessments } from '@/features/medication/model/assessment/compare';
+import { type PatientAssessment } from '@/features/medication/model/assessment/types';
 
 /**
  * 목록의 '순서'만 굳혀 두는 훅.

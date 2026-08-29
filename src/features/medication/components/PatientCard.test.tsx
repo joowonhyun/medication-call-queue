@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { PatientCard } from './PatientCard';
-import { assessPatient } from '@/features/medication/model/assessment';
+import { assessPatient } from '@/features/medication/model/assessment/assessPatient';
 import { useDoseStore } from '@/features/medication/store/doseStore';
 import { useClockStore, makeAnchor } from '@/shared/clock/clockStore';
 import type { AdhdPatient } from '@/features/medication/model/types';

@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import type { Patient } from '@/features/medication/model/types';
-import type { PatientAssessment } from '@/features/medication/model/assessment';
+import type { PatientAssessment } from '@/features/medication/model/assessment/types';
 import { useDoseRecorder } from '@/features/medication/hooks/useDoseRecorder';
 import { AdhdSlotList } from './AdhdSlotList';
 import { LevelChip } from './LevelChip';

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { SlotView } from '@/features/medication/model/assessment';
+import type { SlotView } from '@/features/medication/model/assessment/types';
 import type { DoseEntry } from '@/features/medication/hooks/useDoseRecorder';
 import { fmtTime } from '@/shared/clock/time';
 import { BTN_ATTEMPT, BTN_NEUTRAL, BTN_PRIMARY } from './buttonStyles';

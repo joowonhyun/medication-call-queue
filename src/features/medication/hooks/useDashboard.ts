@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { Patient } from '@/features/medication/model/types';
-import { assessPatient, type PatientAssessment } from '@/features/medication/model/assessment';
+import { assessPatient } from '@/features/medication/model/assessment/assessPatient';
+import { type PatientAssessment } from '@/features/medication/model/assessment/types';
 import { summarize } from '@/features/medication/model/stats';
 import { useDoseStore } from '@/features/medication/store/doseStore';
 import { useClockStore } from '@/shared/clock/clockStore';
