@@ -2,9 +2,11 @@
 
 > **이 화면은 현황판이 아니라 작업 큐다.** 담당자가 아침 3분 안에 담당 환자 36명 중 오늘 개입할 소수를 골라 → 연락하고 → 결과를 기록해 → 목록을 비운다.
 
-**배포** https://caregiver-attention-queue.vercel.app · 모바일 390px 기준
-**스택** Next.js 16 App Router(React Compiler) · TypeScript · Tailwind v4 · Zustand · Vitest
-**검증** 테스트 46개 · 린트 0 · 프로덕션 빌드로 상태 전이 실측
+| | |
+|---|---|
+| **배포** | https://caregiver-attention-queue.vercel.app · 모바일 390px 기준 |
+| **스택** | Next.js 16 App Router(React Compiler) · TypeScript · Tailwind v4 · Zustand · Vitest |
+| **검증** | 테스트 46개 · 린트 0 · 프로덕션 빌드로 상태 전이 실측 |
 
 ## 실행 방법
 
