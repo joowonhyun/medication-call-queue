@@ -1,14 +1,32 @@
 // 시간 계산은 상태를 모른다. 스토어와 분리해 두면 판정 로직이 시계를 몰라도 테스트된다.
 // 실제 시계(new Date())를 만지는 곳은 clockStore 하나뿐이다.
+//
+// 모든 계산은 '로컬 달력' 기준으로 한다. 하루를 86,400,000ms로 더하면
+// 서머타임 전환일(23시간·25시간)에 한 시간씩 밀려, 08:00 슬롯이 09:00으로 표시된다.
+// 평가자가 어느 시간대에서 열어도 화면이 성립해야 하므로 밀리초가 아니라 날짜 성분으로 계산한다.
 
 export const startOfDay = (ms: number) => {
   const d = new Date(ms);
   return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 };
 
+/** 다음 날 0시. 판정 창(오늘)의 끝을 여기서 잡는다. */
+export const startOfNextDay = (ms: number) => {
+  const d = new Date(ms);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
+};
+
+/** 같은 로컬 시각을 유지한 채 날짜만 옮긴다 (전환일에도 09:30은 09:30). */
+export const addDays = (ms: number, days: number) => {
+  const d = new Date(ms);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + days, d.getHours(), d.getMinutes(), d.getSeconds()).getTime();
+};
+
+/** 'HH:mm' 슬롯을 그 날짜의 로컬 시각으로 옮긴다. */
 export const slotToMs = (dayStart: number, hhmm: string) => {
   const [h, m] = hhmm.split(':').map(Number);
-  return dayStart + (h * 60 + m) * 60_000;
+  const d = new Date(dayStart);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m).getTime();
 };
 
 export const fmtTime = (ms: number) => {
