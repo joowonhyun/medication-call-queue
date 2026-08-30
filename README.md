@@ -20,28 +20,30 @@ pnpm build       # 정적 export → out/
 ```
 
 외부 API·DB·LLM 호출이 없어 서버 로직이 필요 없습니다. `output: 'export'`로 정적 빌드합니다.
+네트워크로 나가는 요청은 웹폰트(Pretendard) 하나뿐이고, 받지 못해도 시스템 폰트로 그대로 동작합니다.
 
 ## 아키텍처
 
 ```mermaid
 flowchart TD
     Clock["clockStore\n가상 시계. now는 여기서만 나온다"] --> Assess
-    Mock["mockPatients / mockLogs\n시드 고정, 앵커 상대 오프셋"] --> DoseStore
-    DoseStore["doseStore\n로그 + 낙관적 업데이트/롤백/undo"] --> Assess
+    Clock -.->|날이 바뀌면 그 날 기록으로 다시 생성| Mock
+    Mock["demoData\nmockPatients / mockLogs\n시드 고정, 앵커 상대 오프셋"] --> DoseStore
+    DoseStore["doseStore\n로그 + 낙관적 업데이트/롤백/undo + 실패 주입"] --> Assess
     Assess["model/assessment\nassessPatient(patient, logs, now)\n→ URGENT/WATCH/OK/DONE + 사유"] --> Stats["model/stats\n요약 타일 · 유형별 현황"]
     Assess --> Snapshot["useSortSnapshot\n정렬 스냅샷. 체크해도 행이 고정된다"]
     Snapshot --> Queue["PatientQueuePanel\n8명씩 이어 붙이는 대기열"]
     Queue --> Card["PatientCard\nSlotRow / PainkillerActions"]
     Card -->|기록| DoseStore
-    DoseStore -->|저장/삭제| FakeApi["fakeApi\n지연 400ms + 실패 주입"]
+    DoseStore -->|저장/삭제| FakeApi["fakeApi\n지연 400ms"]
 ```
 
 | 층 | 위치 | 하는 일 |
 |---|---|---|
 | 규칙 | `model/assessment/` `model/stats.ts` | 판정과 집계. **순수 함수, React를 모른다** |
 | 시간 | `store/clockStore` · `shared/clock/time` | 가상 시계(상태·앵커)와 순수 계산을 나눠 둔다 |
-| 데이터 | `data/` | 시드 고정 생성기, 가짜 API(지연과 실패) |
-| 상태 | `store/` | 로그·실행 취소·에러 + `actions` 한 덩어리 |
+| 데이터 | `data/` | 시드 고정 생성기와 데모 데이터셋, 가짜 API(지연) |
+| 상태 | `store/` | 로그·실행 취소·에러·데모 실패 주입 + `actions` 한 덩어리 |
 | 화면 로직 | `hooks/` | 조립, 정렬 스냅샷, 대리 기록, 점진 노출을 하나씩만 |
 | 표시 | `components/` | 그리기만 |
 
@@ -54,7 +56,9 @@ flowchart TD
 <details>
 <summary>클라이언트 경계를 <code>Dashboard</code> 하나로 둔 이유 (하이드레이션 함정)</summary>
 
-zustand는 하이드레이션 렌더에서 현재 상태가 아니라 **초기 상태**를 돌려줍니다. 마운트 게이트를 본체와 같은 컴포넌트에 두면 정렬 스냅샷이 '로그 0건' 기준으로 굳어 첫 화면 순서가 통째로 틀어집니다(실제로 겪은 버그). 그래서 게이트는 `Dashboard`, 본체는 자식 `DashboardContent`로 내렸습니다. 파일 간 참조는 `@/` 절대경로만 쓰고 부모 경로는 린트로 막습니다.
+zustand는 하이드레이션 렌더에서 현재 상태가 아니라 **초기 상태**를 돌려줍니다. 마운트 게이트를 본체와 같은 컴포넌트에 두면 정렬 스냅샷이 '로그 0건' 기준으로 굳어 첫 화면 순서가 통째로 틀어집니다(실제로 겪은 버그). 그래서 게이트는 `Dashboard`, 본체는 자식 `DashboardContent`로 내렸습니다. 데모 데이터를 채우는 것도 같은 이유로 `Dashboard`에서 합니다. 부모의 effect는 자식이 마운트되기 전에 돌기 때문에, 본체의 첫 렌더가 이미 채워진 로그를 봅니다.
+
+경계는 린트로 지킵니다. 파일 간 참조는 `@/` 절대경로만 쓰고 부모 경로는 막으며, `src/shared/**`에서 zustand를 import하면 에러입니다(상태는 그것을 쓰는 feature 안에 둡니다).
 </details>
 
 ## 도즈 하나의 일생
@@ -84,7 +88,7 @@ stateDiagram-v2
 ## 나의 강점 기술
 
 **1. 도메인 판정의 순수 함수 분리 + 시계 주입**
-ADHD와 진통제는 위험 방향이 반대라 규칙 파일 자체를 나눴습니다(`adhd.ts` / `painkiller.ts`). 판정만 테스트 14개로 고정했고, `Date.now()`는 앱 전체에서 시계 스토어 한 곳에서만 호출됩니다(grep으로 확인 가능).
+ADHD와 진통제는 위험 방향이 반대라 규칙 파일 자체를 나눴습니다(`adhd.ts` / `painkiller.ts`). 판정만 테스트 14개로 고정했고, 실제 시계를 읽는 곳은 `clockStore.makeAnchor` 한 줄뿐입니다(`grep -rn "new Date()" src`, 나머지 `new Date(ms)`는 전부 밀리초를 날짜로 바꾸는 계산입니다).
 
 **2. 낙관적 업데이트 + 롤백 + 실행 취소**
 체크는 즉시 반영, 저장 실패 시 자동 롤백, 성공 시 5초 실행 취소. 하단 "실패시키기" 토글로 롤백을 직접 재현할 수 있습니다. 같은 이유로 **같은 시각의 중복 기록은 스토어에서 버립니다.** 막지 않으면 진통제 연타 한 번이 `복용 2회 + 간격 미달 위반`을 만들어냅니다(실측 후 수정, 테스트로 고정).
@@ -136,7 +140,7 @@ React Compiler만으로는 목록 리렌더가 줄지 않았습니다(리스트 
 - **시간대 버그**: "Going in between time zones causes alarms to disappear ... makes the app useless"(1★)
 </details>
 
-그 밖에, **담당자 체크는 `source:'CAREGIVER'` 대리 기록**으로 저장해 카드에 표시하고, 데이터는 절대 날짜가 아니라 **앵커(실행일 09:30) 상대 오프셋**으로 생성해 며칠 뒤 다른 시간대에서 열어도 화면이 성립합니다. 시간 계산은 밀리초가 아니라 **로컬 달력 기준**입니다. 서머타임 전환일은 하루가 23시간이나 25시간이라, 24시간을 더하는 방식이면 `08:00` 슬롯이 `09:00`으로 밀립니다(전환일에 실제로 재현되는 것을 확인하고 고쳤습니다). 검색, 통계 차트, 다크모드, 로그인, 페이지네이션은 넣지 않았습니다.
+그 밖에, **담당자 체크는 `source:'CAREGIVER'` 대리 기록**으로 저장해 카드에 표시하고, 데이터는 절대 날짜가 아니라 **앵커(실행일 09:30) 상대 오프셋**으로 생성해 며칠 뒤 다른 시간대에서 열어도 화면이 성립합니다. 같은 이유로 데모에서 **하루를 옮기면 그 날의 기록도 함께 다시 만듭니다.** 시계만 옮기면 지난 슬롯이 전부 무기록이 되어 조치 필요가 6명에서 17명으로 튀고, 소수를 골라 처리한다는 전제가 무너집니다. 시간 계산은 밀리초가 아니라 **로컬 달력 기준**입니다. 서머타임 전환일은 하루가 23시간이나 25시간이라, 24시간을 더하는 방식이면 `08:00` 슬롯이 `09:00`으로 밀립니다(전환일에 실제로 재현되는 것을 확인하고 고쳤습니다). 검색, 통계 차트, 다크모드, 로그인, 페이지네이션은 넣지 않았습니다.
 
 **이 화면은 의료 판단 도구가 아닙니다.** "지금 먹여도 되는가"는 화면이 결정하지 않습니다. 마지막 복용 시각, 다음 가능 시각, 오늘 횟수라는 **사실을 드러내는 데까지가 화면의 일**이고, 판단은 사람이 합니다. 그래서 간격이 안 됐을 때도 기록을 막지 않고 "그래도 기록할까요?"라고 묻기만 합니다.
 
