@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { generatePatients } from './mockPatients';
 import { generateLogs } from './mockLogs';
-import { makeAnchor } from '@/shared/clock/clockStore';
+import { makeAnchor } from '@/features/medication/store/clockStore';
 import { startOfDay } from '@/shared/clock/time';
 
 const anchor = makeAnchor(new Date(2026, 7, 28));

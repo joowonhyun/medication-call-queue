@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { PatientCard } from './PatientCard';
 import { assessPatient } from '@/features/medication/model/assessment/assessPatient';
 import { useDoseStore } from '@/features/medication/store/doseStore';
-import { useClockStore, makeAnchor } from '@/shared/clock/clockStore';
+import { useClockStore, makeAnchor } from '@/features/medication/store/clockStore';
 import type { AdhdPatient } from '@/features/medication/model/types';
 
 const anchor = makeAnchor(new Date(2026, 7, 28));

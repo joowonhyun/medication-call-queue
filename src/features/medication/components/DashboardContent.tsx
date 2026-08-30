@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { generateLogs } from '@/features/medication/data/mockLogs';
 import { generatePatients } from '@/features/medication/data/mockPatients';
 import { useDoseStore } from '@/features/medication/store/doseStore';
-import { useClockStore } from '@/shared/clock/clockStore';
+import { useClockStore } from '@/features/medication/store/clockStore';
 import { useDashboard } from '@/features/medication/hooks/useDashboard';
 import { Header } from './Header';
 import { StatTiles } from './StatTiles';

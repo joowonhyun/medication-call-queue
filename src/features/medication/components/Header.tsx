@@ -1,4 +1,4 @@
-import { useClockStore } from '@/shared/clock/clockStore';
+import { useClockStore } from '@/features/medication/store/clockStore';
 import { fmtTime } from '@/shared/clock/time';
 
 export const Header = ({ onRefresh }: { onRefresh: () => void }) => {

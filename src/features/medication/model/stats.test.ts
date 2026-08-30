@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { summarize } from './stats';
 import { assessPatient } from '@/features/medication/model/assessment/assessPatient';
 import type { AdhdPatient, PainkillerPatient, DoseLog, Patient } from './types';
-import { makeAnchor } from '@/shared/clock/clockStore';
+import { makeAnchor } from '@/features/medication/store/clockStore';
 import { startOfDay, slotToMs } from '@/shared/clock/time';
 
 const anchor = makeAnchor(new Date(2026, 7, 28)); // 09:30

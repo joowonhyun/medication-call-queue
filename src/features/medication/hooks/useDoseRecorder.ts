@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import type { DoseLog, Patient } from '@/features/medication/model/types';
 import { useDoseStore } from '@/features/medication/store/doseStore';
-import { useClockStore } from '@/shared/clock/clockStore';
+import { useClockStore } from '@/features/medication/store/clockStore';
 import { nextLogId } from '@/shared/utils/id';
 
 export type DoseEntry = Omit<DoseLog, 'id' | 'patientId' | 'source' | 'at'>;

@@ -3,7 +3,7 @@ import { assessPatient } from './assessPatient';
 import { compareAssessments } from './compare';
 import { GRACE_MS, type PatientAssessment } from './types';
 import type { AdhdPatient, PainkillerPatient, DoseLog } from '@/features/medication/model/types';
-import { makeAnchor } from '@/shared/clock/clockStore';
+import { makeAnchor } from '@/features/medication/store/clockStore';
 import { startOfDay, slotToMs } from '@/shared/clock/time';
 
 const anchor = makeAnchor(new Date(2026, 7, 28)); // 로컬 08-28 09:30 고정

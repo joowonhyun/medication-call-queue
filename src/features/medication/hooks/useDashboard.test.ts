@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useDashboard } from './useDashboard';
 import { useDoseStore } from '@/features/medication/store/doseStore';
-import { useClockStore, makeAnchor } from '@/shared/clock/clockStore';
+import { useClockStore, makeAnchor } from '@/features/medication/store/clockStore';
 import { startOfDay, slotToMs } from '@/shared/clock/time';
 import type { AdhdPatient, DoseLog, Patient } from '@/features/medication/model/types';
 

@@ -1,4 +1,4 @@
-import { makeAnchor, useClockStore } from '@/shared/clock/clockStore';
+import { makeAnchor, useClockStore } from '@/features/medication/store/clockStore';
 import { addDays } from '@/shared/clock/time';
 
 const HOUR = 3_600_000;

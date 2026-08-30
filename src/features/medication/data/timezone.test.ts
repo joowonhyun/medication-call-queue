@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { generatePatients } from './mockPatients';
 import { generateLogs } from './mockLogs';
 import { assessPatient } from '@/features/medication/model/assessment/assessPatient';
-import { makeAnchor } from '@/shared/clock/clockStore';
+import { makeAnchor } from '@/features/medication/store/clockStore';
 import { fmtTime, slotToMs, startOfDay, startOfNextDay } from '@/shared/clock/time';
 
 // 서머타임 시작일(23시간), 종료일(25시간), 평범한 날, 연말

@@ -31,5 +31,29 @@
         ]
       }
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/shared/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^\\.\\./",
+                "message": "부모 경로 대신 @/ 절대경로를 쓴다."
+              },
+              {
+                "regex": "^zustand",
+                "message": "shared는 상태를 갖지 않는다. 스토어는 그것을 쓰는 feature 안에 둔다."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }

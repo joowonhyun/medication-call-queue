@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { useDoseRecorder } from './useDoseRecorder';
 import { useDoseStore } from '@/features/medication/store/doseStore';
-import { useClockStore, makeAnchor } from '@/shared/clock/clockStore';
+import { useClockStore, makeAnchor } from '@/features/medication/store/clockStore';
 import type { AdhdPatient } from '@/features/medication/model/types';
 
 const anchor = makeAnchor(new Date(2026, 7, 28));

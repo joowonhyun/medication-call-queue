@@ -4,7 +4,7 @@ import { assessPatient } from '@/features/medication/model/assessment/assessPati
 import { type PatientAssessment } from '@/features/medication/model/assessment/types';
 import { summarize } from '@/features/medication/model/stats';
 import { useDoseStore } from '@/features/medication/store/doseStore';
-import { useClockStore } from '@/shared/clock/clockStore';
+import { useClockStore } from '@/features/medication/store/clockStore';
 import { useSortSnapshot } from './useSortSnapshot';
 
 /**
