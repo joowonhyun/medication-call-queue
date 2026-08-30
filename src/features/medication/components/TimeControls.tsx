@@ -2,6 +2,7 @@ import { demoLogs } from '@/features/medication/data/demoData';
 import { makeAnchor, useClockStore } from '@/features/medication/store/clockStore';
 import { useDoseStore } from '@/features/medication/store/doseStore';
 import { addDays, startOfDay } from '@/shared/clock/time';
+import { isUiLog } from '@/shared/utils/id';
 
 const HOUR = 3_600_000;
 
@@ -27,7 +28,13 @@ export const TimeControls = () => {
   // 36명 중 소수를 골라 처리한다는 이 화면의 전제가 무너진다.
   // 시드를 먼저 넣는 순서를 지킨다. 시계가 먼저 바뀌면 그 렌더에서 정렬 스냅샷이 옛 기록으로 뜬다.
   const travel = (next: number) => {
-    if (startOfDay(next) !== startOfDay(now)) seed(demoLogs(next));
+    if (startOfDay(next) !== startOfDay(now)) {
+      // 갈아끼우는 것은 생성기가 만든 데모 기록뿐이다. 담당자가 방금 남긴 기록까지 지우면
+      // 하루 갔다 돌아왔을 때 방금 한 일이 사라져 버그로 보인다. 판정 창이 날짜로 거르므로
+      // 다른 날 기록이 배열에 남아 있어도 화면에는 나오지 않는다.
+      const mine = useDoseStore.getState().logs.filter((l) => isUiLog(l.id));
+      seed([...demoLogs(next), ...mine]);
+    }
     setNow(next);
   };
 
