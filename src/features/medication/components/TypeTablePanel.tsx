@@ -1,5 +1,6 @@
 import type { DashboardStats } from '@/features/medication/model/stats';
 import { formatRate } from '@/shared/utils/format';
+import { LEVEL_LABEL } from './levelLabels';
 import { Panel } from './Panel';
 import { RateChip } from './RateChip';
 
@@ -12,10 +13,10 @@ export const TypeTablePanel = ({ stats }: { stats: DashboardStats }) => {
             <tr className="border-b border-line text-left text-ink-mute">
               <th className="px-1 pb-2 font-medium">유형</th>
               <th className="px-1 pb-2 text-right font-medium">인원</th>
-              <th className="px-1 pb-2 text-right font-medium">조치 필요</th>
-              <th className="px-1 pb-2 text-right font-medium">주의</th>
-              <th className="px-1 pb-2 text-right font-medium">정상</th>
-              <th className="px-1 pb-2 text-right font-medium">완료</th>
+              <th className="px-1 pb-2 text-right font-medium">{LEVEL_LABEL.URGENT}</th>
+              <th className="px-1 pb-2 text-right font-medium">{LEVEL_LABEL.WATCH}</th>
+              <th className="px-1 pb-2 text-right font-medium">{LEVEL_LABEL.OK}</th>
+              <th className="px-1 pb-2 text-right font-medium">{LEVEL_LABEL.DONE}</th>
               <th className="px-1 pb-2 text-right font-medium">처리율</th>
             </tr>
           </thead>

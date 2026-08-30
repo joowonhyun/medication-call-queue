@@ -1,4 +1,5 @@
 import type { AttentionLevel } from '@/features/medication/model/assessment/types';
+import { LEVEL_LABEL } from './levelLabels';
 
 const CHIP = {
   URGENT: 'bg-danger-bg text-danger',
@@ -7,9 +8,7 @@ const CHIP = {
   DONE: 'bg-success-bg text-success',
 } as const;
 
-const LABEL = { URGENT: '조치 필요', WATCH: '주의', OK: '정상', DONE: '완료' } as const;
-
-/** 레벨을 사람이 읽는 한 낱말로 바꾸는 유일한 곳. */
+/** 레벨을 카드 위의 칩 하나로 보여준다. 낱말은 LEVEL_LABEL에서 온다. */
 export const LevelChip = ({ level }: { level: AttentionLevel }) => (
-  <span className={`rounded-btn px-2 py-1 text-[13px] font-bold ${CHIP[level]}`}>{LABEL[level]}</span>
+  <span className={`rounded-btn px-2 py-1 text-[13px] font-bold ${CHIP[level]}`}>{LEVEL_LABEL[level]}</span>
 );
