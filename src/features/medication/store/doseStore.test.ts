@@ -1,14 +1,12 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { useDoseStore } from './doseStore';
-import { setFailNext } from '@/features/medication/data/fakeApi';
 import type { DoseLog } from '@/features/medication/model/types';
 
 const log: DoseLog = { id: 'l1', patientId: 'pt-1', status: 'TAKEN', at: 1000, source: 'CAREGIVER', slotTime: '08:00' };
 
 beforeEach(() => {
   vi.useFakeTimers();
-  useDoseStore.setState({ logs: [], pendingUndo: null, error: null });
-  setFailNext(false);
+  useDoseStore.setState({ logs: [], pendingUndo: null, error: null, failNext: false });
 });
 
 describe('doseStore', () => {
@@ -28,7 +26,7 @@ describe('doseStore', () => {
   });
 
   it('실패 시 롤백 + 에러 노출', async () => {
-    setFailNext(true);
+    useDoseStore.getState().actions.setFailNext(true);
     const p = useDoseStore.getState().actions.addDose(log);
     await vi.advanceTimersByTimeAsync(400);
     await p;
@@ -95,5 +93,19 @@ describe('doseStore', () => {
 
     await vi.advanceTimersByTimeAsync(4000); // 첫 기록의 5초가 지나는 시점
     expect(useDoseStore.getState().pendingUndo?.id).toBe('l2'); // 두 번째 기록의 창은 살아 있어야 한다
+  });
+
+  it('실패 주입은 한 번 쓰이면 꺼진다. 화면의 체크도 같은 값을 본다', async () => {
+    useDoseStore.getState().actions.setFailNext(true);
+    const p = useDoseStore.getState().actions.addDose(log);
+    await vi.advanceTimersByTimeAsync(400);
+    await p;
+    expect(useDoseStore.getState().logs).toHaveLength(0); // 롤백됨
+    expect(useDoseStore.getState().failNext).toBe(false); // 소진되면서 체크도 풀린다
+
+    const next = useDoseStore.getState().actions.addDose({ ...log, id: 'l2', at: 2000 });
+    await vi.advanceTimersByTimeAsync(400);
+    await next;
+    expect(useDoseStore.getState().logs).toHaveLength(1); // 다음 저장은 성공한다
   });
 });

@@ -9,6 +9,7 @@ interface DoseState {
   logs: DoseLog[];
   pendingUndo: DoseLog | null; // 방금 성공한 기록: 5초간 실행 취소 가능 (D4)
   error: string | null;
+  failNext: boolean; // 데모: 다음 저장 요청을 실패시킨다 (롤백 시연용)
 }
 
 interface DoseActions {
@@ -16,6 +17,7 @@ interface DoseActions {
   addDose: (log: DoseLog) => Promise<void>;
   undoLast: () => Promise<void>;
   dismissError: () => void;
+  setFailNext: (v: boolean) => void;
 }
 
 export type DoseStore = DoseState & { actions: DoseActions };
@@ -29,15 +31,25 @@ export type DoseStore = DoseState & { actions: DoseActions };
  * 꺼내 쓰게 한다(`actions` 객체는 교체되지 않는다).
  */
 export const useDoseStore = create<DoseStore>((set, get) => {
+  // 실패 주입은 일회용이다. 꺼내는 즉시 꺼서, 체크박스가 실제 상태와 어긋나지 않게 한다.
+  const takeFailure = () => {
+    if (!get().failNext) return false;
+    set({ failNext: false });
+    return true;
+  };
+
   return {
     logs: [],
     pendingUndo: null,
     error: null,
+    failNext: false,
 
     actions: {
       seed: (logs) => set({ logs, pendingUndo: null, error: null }),
 
       dismissError: () => set({ error: null }),
+
+      setFailNext: (failNext) => set({ failNext }),
 
       addDose: async (log) => {
         // 같은 가상 시각에 같은 기록이 또 들어오면 버린다.
@@ -52,7 +64,7 @@ export const useDoseStore = create<DoseStore>((set, get) => {
         set((s) => ({ logs: [...s.logs, log], error: null })); // 낙관적 반영
 
         try {
-          await recordDose(log);
+          await recordDose(log, takeFailure());
           set({ pendingUndo: log });
           window.setTimeout(() => {
             if (get().pendingUndo?.id === log.id) set({ pendingUndo: null });
@@ -74,7 +86,7 @@ export const useDoseStore = create<DoseStore>((set, get) => {
         set((s) => ({ logs: s.logs.filter((l) => l.id !== target.id), pendingUndo: null })); // 낙관적 제거
 
         try {
-          await deleteDose(target.id);
+          await deleteDose(target.id, takeFailure());
         } catch {
           set((s) => ({ logs: [...s.logs, target], error: '실행 취소에 실패했어요.' })); // 복원
         }
