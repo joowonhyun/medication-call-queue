@@ -6,14 +6,15 @@
 |---|---|
 | **배포** | https://caregiver-attention-queue.vercel.app · 모바일 390px 기준 |
 | **스택** | Next.js 16 App Router(React Compiler) · TypeScript · Tailwind v4 · Zustand · Vitest |
-| **검증** | 테스트 46개 · 린트 0 · 프로덕션 빌드로 상태 전이 실측 |
+| **검증** | 테스트 66개 · 린트 0 · 타입 0 · 프로덕션 빌드로 상태 전이 실측 |
 
 ## 실행 방법
 
 ```bash
 pnpm install     # pnpm이 없다면 corepack enable
 pnpm dev         # http://localhost:3000
-pnpm test        # vitest 46개
+pnpm test        # vitest 66개
+pnpm typecheck   # tsc --noEmit
 pnpm lint        # oxlint
 pnpm build       # 정적 export → out/
 ```
@@ -38,9 +39,9 @@ flowchart TD
 | 층 | 위치 | 하는 일 |
 |---|---|---|
 | 규칙 | `model/assessment/` `model/stats.ts` | 판정과 집계. **순수 함수, React를 모른다** |
-| 시간 | `shared/clock/` | `clockStore`(상태·앵커) + `time`(순수 계산) |
+| 시간 | `store/clockStore` · `shared/clock/time` | 가상 시계(상태·앵커)와 순수 계산을 나눠 둔다 |
 | 데이터 | `data/` | 시드 고정 생성기, 가짜 API(지연과 실패) |
-| 상태 | `store/` | 로그 슬라이스(logs, undo, error) + `actions` 한 덩어리 |
+| 상태 | `store/` | 로그·실행 취소·에러 + `actions` 한 덩어리 |
 | 화면 로직 | `hooks/` | 조립, 정렬 스냅샷, 대리 기록, 점진 노출을 하나씩만 |
 | 표시 | `components/` | 그리기만 |
 
