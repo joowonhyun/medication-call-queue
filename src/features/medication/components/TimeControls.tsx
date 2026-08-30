@@ -1,5 +1,7 @@
+import { demoLogs } from '@/features/medication/data/demoData';
 import { makeAnchor, useClockStore } from '@/features/medication/store/clockStore';
-import { addDays } from '@/shared/clock/time';
+import { useDoseStore } from '@/features/medication/store/doseStore';
+import { addDays, startOfDay } from '@/shared/clock/time';
 
 const HOUR = 3_600_000;
 
@@ -17,7 +19,17 @@ const BTN = 'h-10 rounded-btn bg-fill px-2.5 text-[13px] font-bold text-ink-sub 
 /** 과제 제약: 평가자가 다른 시점·시간대에서 열어도 상태 전이를 재현할 수 있어야 한다 (D7). */
 export const TimeControls = () => {
   const now = useClockStore((s) => s.now);
-  const { advance, setNow } = useClockStore((s) => s.actions);
+  const setNow = useClockStore((s) => s.actions.setNow);
+  const seed = useDoseStore((s) => s.actions.seed);
+
+  // 날이 바뀌면 그 날의 기록도 함께 바뀐다. 시계만 옮기면 새 날짜에는 기록이 하나도 없어
+  // 지난 슬롯이 전부 '확인 필요'로 올라오고(실측: 조치 필요 6명 → 17명, 완료 0명),
+  // 36명 중 소수를 골라 처리한다는 이 화면의 전제가 무너진다.
+  // 시드를 먼저 넣는 순서를 지킨다. 시계가 먼저 바뀌면 그 렌더에서 정렬 스냅샷이 옛 기록으로 뜬다.
+  const travel = (next: number) => {
+    if (startOfDay(next) !== startOfDay(now)) seed(demoLogs(next));
+    setNow(next);
+  };
 
   return (
     <div className="flex items-center gap-2">
@@ -27,12 +39,12 @@ export const TimeControls = () => {
           <button
             key={label}
             className={BTN}
-            onClick={() => (unit === 'day' ? setNow(addDays(now, amount)) : advance(amount * HOUR))}
+            onClick={() => travel(unit === 'day' ? addDays(now, amount) : now + amount * HOUR)}
           >
             {label}
           </button>
         ))}
-        <button className={BTN} onClick={() => setNow(makeAnchor())}>
+        <button className={BTN} onClick={() => travel(makeAnchor())}>
           초기화
         </button>
       </div>

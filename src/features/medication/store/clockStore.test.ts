@@ -9,10 +9,9 @@ describe('clockStore', () => {
     expect(new Date(makeAnchor(base)).getMinutes()).toBe(30);
   });
 
-  it('advance/setNow가 now를 갱신한다', () => {
+  it('setNow가 now를 갱신한다', () => {
     const anchor = makeAnchor(base);
-    useClockStore.setState({ now: anchor });
-    useClockStore.getState().actions.advance(3_600_000);
+    useClockStore.getState().actions.setNow(anchor + 3_600_000);
     expect(useClockStore.getState().now).toBe(anchor + 3_600_000);
     useClockStore.getState().actions.setNow(anchor);
     expect(useClockStore.getState().now).toBe(anchor);

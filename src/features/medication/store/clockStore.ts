@@ -9,7 +9,6 @@ export const makeAnchor = (base: Date = new Date()) =>
 
 interface ClockActions {
   setNow: (ms: number) => void;
-  advance: (ms: number) => void;
 }
 
 export interface ClockStore {
@@ -22,6 +21,5 @@ export const useClockStore = create<ClockStore>((set) => ({
   now: makeAnchor(),
   actions: {
     setNow: (now) => set({ now }),
-    advance: (ms) => set((s) => ({ now: s.now + ms })),
   },
 }));
