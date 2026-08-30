@@ -83,12 +83,21 @@ export const useDoseStore = create<DoseStore>((set, get) => {
         const target = get().pendingUndo;
         if (!target) return;
 
+        const at = get().logs.findIndex((l) => l.id === target.id);
+        if (at < 0) return;
+
         set((s) => ({ logs: s.logs.filter((l) => l.id !== target.id), pendingUndo: null })); // 낙관적 제거
 
         try {
           await deleteDose(target.id, takeFailure());
         } catch {
-          set((s) => ({ logs: [...s.logs, target], error: '실행 취소에 실패했어요.' })); // 복원
+          // 끝이 아니라 원래 자리에 되돌린다. PRN의 '확인함 이후 새 복용'은 시각이 아니라
+          // 배열 순서로 판정하므로(D10), 삭제를 기다리는 400ms 사이에 들어온 기록보다
+          // 뒤로 붙으면 확인함이 그 기록보다 나중 것으로 읽혀 판정이 뒤집힌다.
+          set((s) => ({
+            logs: [...s.logs.slice(0, at), target, ...s.logs.slice(at)],
+            error: '실행 취소에 실패했어요.',
+          }));
         }
       },
     },

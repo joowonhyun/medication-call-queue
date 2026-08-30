@@ -34,7 +34,7 @@ describe('doseStore', () => {
     expect(useDoseStore.getState().error).toBeTruthy();
   });
 
-  it('undoLast는 낙관적으로 제거하고, 삭제 실패 시 복원한다', async () => {
+  it('undoLast는 낙관적으로 제거하고, 삭제가 성공하면 그대로 둔다', async () => {
     const p = useDoseStore.getState().actions.addDose(log);
     await vi.advanceTimersByTimeAsync(400);
     await p;
@@ -43,6 +43,25 @@ describe('doseStore', () => {
     await vi.advanceTimersByTimeAsync(400);
     await u;
     expect(useDoseStore.getState().logs).toHaveLength(0); // 성공 유지
+  });
+
+  it('삭제가 실패하면 끝이 아니라 원래 자리에 되돌린다. 순서가 곧 ACK 판정이다 (D10)', async () => {
+    const first = useDoseStore.getState().actions.addDose(log);
+    await vi.advanceTimersByTimeAsync(400);
+    await first;
+
+    // 실행 취소가 삭제 응답을 기다리는 400ms 사이에 같은 환자의 다음 기록이 들어온다.
+    useDoseStore.getState().actions.setFailNext(true); // 이 실패는 undoLast가 가져간다
+    const undo = useDoseStore.getState().actions.undoLast();
+    expect(useDoseStore.getState().logs).toHaveLength(0); // 즉시 제거
+
+    const next = useDoseStore.getState().actions.addDose({ ...log, id: 'l2', at: 2000 });
+    await vi.advanceTimersByTimeAsync(400);
+    await Promise.all([undo, next]);
+
+    // 끝에 붙이면 ['l2', 'l1']이 되어, 나중에 기록한 l2가 먼저 한 것으로 읽힌다.
+    expect(useDoseStore.getState().logs.map((l) => l.id)).toEqual(['l1', 'l2']);
+    expect(useDoseStore.getState().error).toBeTruthy();
   });
 
   it('같은 가상 시각의 중복 기록은 버린다. 연타 한 번이 복용 2회가 되면 안 된다', async () => {
