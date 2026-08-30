@@ -36,7 +36,6 @@ export const summarize = (patients: Patient[], assessments: Map<string, PatientA
     ['ADHD', { type: 'ADHD', label: 'ADHD (고정 스케줄)', patients: 0, urgent: 0, watch: 0, ok: 0, done: 0, rate: null }],
     ['PAINKILLER', { type: 'PAINKILLER', label: '진통제 (필요시 복용)', patients: 0, urgent: 0, watch: 0, ok: 0, done: 0, rate: null }],
   ]);
-  const adhdDoses = { handled: 0, passed: 0 };
 
   for (const p of patients) {
     const a = assessments.get(p.id);
@@ -55,11 +54,7 @@ export const summarize = (patients: Patient[], assessments: Map<string, PatientA
         // 미래 도즈는 아직 처리 대상이 아니므로 진행률에서 뺀다.
         if (slot.status === 'UPCOMING') continue;
         passed += 1;
-        adhdDoses.passed += 1;
-        if (slot.status === 'TAKEN' || slot.status === 'SKIPPED') {
-          handled += 1;
-          adhdDoses.handled += 1;
-        }
+        if (slot.status === 'TAKEN' || slot.status === 'SKIPPED') handled += 1;
       }
     } else {
       prnDoses += a.detail.dosesToday;
@@ -67,7 +62,9 @@ export const summarize = (patients: Patient[], assessments: Map<string, PatientA
     }
   }
 
-  rowOf.get('ADHD')!.rate = adhdDoses.passed > 0 ? adhdDoses.handled / adhdDoses.passed : null;
+  // 정해진 도즈를 가진 유형은 ADHD뿐이라, 전체 처리율과 ADHD 행의 처리율은 같은 수다.
+  // 따로 세면 두 숫자가 언젠가 갈라진다.
+  rowOf.get('ADHD')!.rate = passed > 0 ? handled / passed : null;
 
   return {
     levels,
