@@ -1,25 +1,84 @@
 import { create } from 'zustand';
-import { createErrorSlice } from './slices/errorSlice';
-import { createLogsSlice } from './slices/logsSlice';
-import { createUndoSlice } from './slices/undoSlice';
-import type { DoseStore } from './types';
+import { recordDose, deleteDose } from '@/features/medication/data/fakeApi';
+import type { DoseLog } from '@/features/medication/model/types';
+
+const UNDO_WINDOW_MS = 5000;
+
+/** 스토어가 들고 있는 값: 액션은 전부 `actions` 아래로 모은다. */
+interface DoseState {
+  logs: DoseLog[];
+  pendingUndo: DoseLog | null; // 방금 성공한 기록: 5초간 실행 취소 가능 (D4)
+  error: string | null;
+}
+
+interface DoseActions {
+  seed: (logs: DoseLog[]) => void;
+  addDose: (log: DoseLog) => Promise<void>;
+  undoLast: () => Promise<void>;
+  dismissError: () => void;
+}
+
+export type DoseStore = DoseState & { actions: DoseActions };
 
 /**
  * 복약 로그 스토어.
  *
- * 쌓기(logs) · 되돌리기(undo) · 실패 알림(error)을 슬라이스로 나눠 두고,
- * 액션은 한 덩어리(`actions`)로 모은다. 컴포넌트가 값은 좁게 구독하고
- * 액션은 한 번에 꺼내 쓰게 하기 위해서다(`actions` 객체는 교체되지 않는다).
+ * 쌓기 · 되돌리기 · 실패 알림이 서로의 필드를 함께 쓰기 때문에(저장 실패는 logs와 error를,
+ * 실행 취소는 logs와 pendingUndo를 동시에 건드린다) 슬라이스로 나누지 않는다.
+ * 액션만 한 덩어리(`actions`)로 모아, 컴포넌트가 값은 좁게 구독하고 액션은 한 번에
+ * 꺼내 쓰게 한다(`actions` 객체는 교체되지 않는다).
  */
-export const useDoseStore = create<DoseStore>((...args) => {
-  const logs = createLogsSlice(...args);
-  const undo = createUndoSlice(...args);
-  const error = createErrorSlice(...args);
-
+export const useDoseStore = create<DoseStore>((set, get) => {
   return {
-    logs: logs.logs,
-    pendingUndo: undo.pendingUndo,
-    error: error.error,
-    actions: { ...logs.actions, ...undo.actions, ...error.actions },
+    logs: [],
+    pendingUndo: null,
+    error: null,
+
+    actions: {
+      seed: (logs) => set({ logs, pendingUndo: null, error: null }),
+
+      dismissError: () => set({ error: null }),
+
+      addDose: async (log) => {
+        // 같은 가상 시각에 같은 기록이 또 들어오면 버린다.
+        // 시계가 멈춰 있으므로 연타(같은 버튼 두 번)는 항상 같은 at으로 도착하고,
+        // 두 번째 탭은 첫 탭의 결과가 반영되기 전 화면을 보고 눌린 것이다.
+        // 진통제에서 이걸 막지 않으면 오탭 한 번이 '복용 2회 + 간격 미달 위반'을 만든다.
+        const duplicate = get().logs.some(
+          (l) => l.patientId === log.patientId && l.status === log.status && l.slotTime === log.slotTime && l.at === log.at,
+        );
+        if (duplicate) return;
+
+        set((s) => ({ logs: [...s.logs, log], error: null })); // 낙관적 반영
+
+        try {
+          await recordDose(log);
+          set({ pendingUndo: log });
+          window.setTimeout(() => {
+            if (get().pendingUndo?.id === log.id) set({ pendingUndo: null });
+          }, UNDO_WINDOW_MS);
+        } catch {
+          set((s) => ({
+            logs: s.logs.filter((l) => l.id !== log.id),
+            error: '저장에 실패했어요. 다시 시도해 주세요.',
+          })); // 롤백
+        }
+      },
+
+      // 40명 목록에서 오탭 한 번이 의료 기록을 오염시키면 안 되므로,
+      // 저장 성공 직후 잠깐 동안 취소할 길을 열어 둔다.
+      undoLast: async () => {
+        const target = get().pendingUndo;
+        if (!target) return;
+
+        set((s) => ({ logs: s.logs.filter((l) => l.id !== target.id), pendingUndo: null })); // 낙관적 제거
+
+        try {
+          await deleteDose(target.id);
+        } catch {
+          set((s) => ({ logs: [...s.logs, target], error: '실행 취소에 실패했어요.' })); // 복원
+        }
+      },
+    },
   };
 });
