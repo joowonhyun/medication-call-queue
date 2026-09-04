@@ -17,7 +17,7 @@ const STEPS = [
 
 const BTN = 'h-10 rounded-btn bg-fill px-2.5 text-[13px] font-bold text-ink-sub active:bg-line';
 
-/** 과제 제약: 평가자가 다른 시점·시간대에서 열어도 상태 전이를 재현할 수 있어야 한다 (D7). */
+/** 언제·어느 시간대에서 열어도 상태 전이를 그대로 재현할 수 있어야 한다 (D7). */
 export const TimeControls = () => {
   const now = useClockStore((s) => s.now);
   const setNow = useClockStore((s) => s.actions.setNow);

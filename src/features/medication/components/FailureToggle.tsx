@@ -1,7 +1,7 @@
 import { useDoseStore } from '@/features/medication/store/doseStore';
 
 /**
- * 저장 실패를 일부러 만든다. 롤백이 실제로 도는지 평가자가 직접 볼 수 있어야 한다.
+ * 저장 실패를 일부러 만든다. 롤백이 실제로 도는지 화면에서 직접 볼 수 있어야 한다.
  * 실패는 일회용이라 한 번 쓰이면 스토어에서 꺼지고, 체크도 함께 풀린다.
  */
 export const FailureToggle = () => {

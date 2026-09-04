@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { addDays, fmtTime, slotToMs, startOfDay, startOfNextDay } from './time';
 
 // 2026-03-08은 미국 동부의 서머타임 시작일이다 (하루가 23시간).
-// 평가자가 이런 날 이런 기기 설정으로 열어도 화면이 성립해야 한다는 것이 과제 제약이다.
+// 이런 날 이런 기기 설정으로 열어도 화면이 성립해야 한다.
 const dstDay = new Date(2026, 2, 8, 9, 30).getTime();
 
 describe('서머타임 전환일에도 시간 계산이 어긋나지 않는다', () => {
