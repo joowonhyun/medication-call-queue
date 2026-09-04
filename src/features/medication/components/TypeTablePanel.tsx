@@ -8,7 +8,7 @@ export const TypeTablePanel = ({ stats }: { stats: DashboardStats }) => {
   return (
     <Panel title="유형별 현황" caption={`오늘 ${stats.handled}/${stats.passed}회 처리 · ${formatRate(stats.rate)}`}>
       <div className="-mx-1 overflow-x-auto">
-        <table className="w-full min-w-[420px] border-collapse text-[13px]">
+        <table className="w-full border-collapse text-[13px]">
           <thead>
             <tr className="border-b border-line text-left text-ink-mute">
               <th className="px-1 pb-2 font-medium">유형</th>

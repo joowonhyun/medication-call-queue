@@ -15,12 +15,12 @@ const TILES = [
 
 export const StatTiles = ({ stats }: { stats: DashboardStats }) => {
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="grid grid-cols-4 gap-2 lg:gap-3">
       {TILES.map(({ level, tone }) => (
-        <div key={level} className="rounded-card bg-surface p-5 shadow-card">
+        <div key={level} className="rounded-card bg-surface px-2 py-3 shadow-card">
           <p className="text-[13px] font-medium text-ink-mute">{LEVEL_LABEL[level]}</p>
-          <p className="mt-2 flex items-baseline gap-1">
-            <span className={`text-[28px] font-bold tabular-nums tracking-tight ${tone}`}>{stats.levels[level]}</span>
+          <p className="mt-1 flex items-baseline gap-0.5">
+            <span className={`text-[22px] font-bold tabular-nums tracking-tight ${tone}`}>{stats.levels[level]}</span>
             <span className="text-[13px] font-medium text-ink-mute">명</span>
           </p>
         </div>
