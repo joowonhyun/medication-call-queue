@@ -39,9 +39,9 @@ export const TimeControls = () => {
   };
 
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-[13px] font-bold text-ink-mute">데모: 가상 시간</span>
-      <div className="ml-auto flex gap-1.5">
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+      <span className="shrink-0 text-[13px] font-bold text-ink-mute">데모: 가상 시간</span>
+      <div className="ml-auto flex shrink-0 gap-1.5">
         {STEPS.map(([label, unit, amount]) => (
           <button
             key={label}
