@@ -30,7 +30,7 @@ describe('TimeControls', () => {
     const next = addDays(anchor, 1);
     expect(useClockStore.getState().now).toBe(next);
     expect(useDoseStore.getState().logs).toEqual(mergeLogs(demoLogs(next, anchor), []));
-    expect(urgentCount()).toBeLessThan(10); // 소수를 고르는 화면으로 남는다 (기록을 안 옮기면 17명으로 튄다)
+    expect(urgentCount()).toBe(8); // 소수를 고르는 화면으로 남는다 (기록을 안 옮기면 17명으로 튄다)
   });
 
   it('날짜를 옮겼다 돌아와도 담당자가 남긴 기록은 살아 있다', () => {

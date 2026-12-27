@@ -23,7 +23,7 @@ const now = at(28, '09:30');
 describe('resolveFollowUp: 연락한 다음 약을 환자가 스스로 챙겼나', () => {
   it('환자가 직접 먹었다고 남기면 스스로 먹음', () => {
     expect(resolveFollowUp(patient, [contact, log({ at: at(28, '08:05') })], now)).toEqual({
-      result: 'SELF_TAKEN', contactAt: contact.at, contactSlot: '19:00',
+      result: 'SELF_TAKEN', contactAt: contact.at, contactSlot: '19:00', nextDay: at(28, '00:00'), nextSlot: '08:00',
     });
   });
 
@@ -50,7 +50,7 @@ describe('resolveFollowUp: 연락한 다음 약을 환자가 스스로 챙겼나
     const morning = log({ at: at(28, '09:10'), source: 'CAREGIVER' });
     const evening = log({ at: at(28, '19:10'), slotTime: '19:00' });
     expect(resolveFollowUp(patient, [morning, evening], at(28, '20:00'))).toEqual({
-      result: 'SELF_TAKEN', contactAt: morning.at, contactSlot: '08:00',
+      result: 'SELF_TAKEN', contactAt: morning.at, contactSlot: '08:00', nextDay: at(28, '00:00'), nextSlot: '19:00',
     });
   });
 

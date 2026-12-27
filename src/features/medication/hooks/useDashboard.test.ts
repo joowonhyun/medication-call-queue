@@ -38,7 +38,7 @@ describe('useDashboard', () => {
     useDoseStore.setState({ logs: [contact, takenLog] });
     const { result } = renderHook(() => useDashboard(patients));
 
-    expect(result.current.followUps.get('done')).toBe('지난 연락(어제 08:00 약) 뒤 다음 약은 스스로 먹음');
+    expect(result.current.followUps.get('done')?.replaceAll('\u00a0', ' ')).toBe('어제 08:00 약 연락 뒤, 오늘 08:00 약은 스스로 먹음');
     expect(result.current.followUps.has('urgent')).toBe(false);
     expect(result.current.order).toEqual(['urgent', 'done']);
     expect(result.current.assessments.get('done')!.level).toBe('DONE');

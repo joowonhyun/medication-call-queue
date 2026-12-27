@@ -53,7 +53,7 @@ const PatientCardView = ({ patient, assessment, followUp }: PatientCardProps) =>
         <PainkillerActions detail={assessment.detail} isUrgent={assessment.level === 'URGENT'} record={record} />
       )}
 
-      {followUp && <p className="mt-3 text-[13px] font-medium text-balance break-keep text-ink-sub">{followUp}</p>}
+      {followUp && <p className="mt-3 text-[15px] font-medium text-balance break-keep text-ink-sub">{followUp}</p>}
     </li>
   );
 };

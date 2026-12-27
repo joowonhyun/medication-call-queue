@@ -13,6 +13,8 @@ export interface FollowUp {
   result: keyof typeof FOLLOW_UP_TEXT;
   contactAt: number;
   contactSlot: string; // 연락한 시각이 아니라 그 연락이 닫은 슬롯
+  nextDay: number; // 다음 약이 있는 날의 0시
+  nextSlot: string;
 }
 
 const graceEnd = (day: number, slot: string) => slotToMs(day, slot) + GRACE_MS;
@@ -50,7 +52,7 @@ export const resolveFollowUp = (p: Patient, logs: DoseLog[], now: number): Follo
   if (next.day < addDays(startOfDay(now), -1)) return null;
 
   const own = mine.filter((l) => l.source === 'PATIENT' && l.slotTime === next.slot && startOfDay(l.at) === next.day);
-  const found = { contactAt: contact.at, contactSlot: contact.slotTime };
+  const found = { contactAt: contact.at, contactSlot: contact.slotTime, nextDay: next.day, nextSlot: next.slot };
   if (own.some((l) => l.status === 'TAKEN')) return { result: 'SELF_TAKEN', ...found };
   if (own.some((l) => l.status === 'SKIPPED')) return { result: 'SELF_SKIPPED', ...found };
   return { result: 'NO_SELF_RECORD', ...found };
