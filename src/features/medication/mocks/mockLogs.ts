@@ -1,5 +1,4 @@
-import type { DoseLog, PainkillerPatient, Patient } from '@/features/medication/model/types';
-import { SKIP_REASONS } from '@/features/medication/model/types';
+import { DOSE_STATUS, SKIP_REASONS, type DoseLog, type PainkillerPatient, type Patient } from '@/features/medication/model/types';
 import { GRACE_MS } from '@/features/medication/model/assessment/types';
 import { addDays, diffDays, slotToMs, startOfDay } from '@/shared/clock/time';
 import { applyDemoScenarios, type DraftLog } from './demoScenarios';
@@ -27,11 +26,11 @@ const generateDay = (patients: Patient[], day: number, now: number, dayKey: stri
         const at = source === 'PATIENT' ? slotMs + Math.floor(rnd() * 40) * MINUTE : slotMs + GRACE_MS + Math.floor(rnd() * 30) * MINUTE;
         if (r < 0.65) {
           const contactOutcome = rnd() < 0.5 ? 'TAKEN_ON_CALL' : 'ALREADY_TAKEN';
-          push({ patientId: p.id, status: 'TAKEN', at, source, slotTime: time, ...(source === 'CAREGIVER' && { contactOutcome }) });
+          push({ patientId: p.id, status: DOSE_STATUS.TAKEN, at, source, slotTime: time, ...(source === 'CAREGIVER' && { contactOutcome }) });
         } else if (r < 0.75) {
           push({
             patientId: p.id,
-            status: 'SKIPPED',
+            status: DOSE_STATUS.SKIPPED,
             at,
             source,
             slotTime: time,
@@ -46,7 +45,7 @@ const generateDay = (patients: Patient[], day: number, now: number, dayKey: stri
       let t = slotToMs(day, '06:00');
       for (let i = 0; i < count; i++) {
         t += Math.floor((1.5 + rnd() * 2.5) * 3_600_000);
-        push({ patientId: p.id, status: 'TAKEN', at: t, source: 'PATIENT' });
+        push({ patientId: p.id, status: DOSE_STATUS.TAKEN, at: t, source: 'PATIENT' });
       }
     }
   }

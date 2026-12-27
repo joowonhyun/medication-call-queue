@@ -64,6 +64,19 @@ describe('doseStore', () => {
     expect(useDoseStore.getState().error).toBeTruthy();
   });
 
+  it('ID가 같은 기록은 버린다. 연타 한 번이 복용 2회가 되면 안 된다', async () => {
+    const first: DoseLog = { id: 'a', patientId: 'p1', status: 'TAKEN', at: 1000, source: 'CAREGIVER' };
+    const second: DoseLog = { ...first, at: 1200 }; // 실제 시계라면 연타 사이에 시각이 조금 어긋난다
+
+    const p1 = useDoseStore.getState().actions.addDose(first);
+    const p2 = useDoseStore.getState().actions.addDose(second);
+    expect(useDoseStore.getState().logs).toHaveLength(1); // 두 번째는 저장까지 가지 않는다
+
+    await vi.advanceTimersByTimeAsync(400);
+    await Promise.all([p1, p2]);
+    expect(useDoseStore.getState().logs).toHaveLength(1);
+  });
+
   it('진통제는 시각이 같아도 ID가 다르면 둘 다 남는다. 확인하고 누른 두 번째 복용을 버리면 안 된다', () => {
     const first: DoseLog = { id: 'a', patientId: 'p1', status: 'TAKEN', at: 1000, source: 'CAREGIVER' };
 
@@ -79,19 +92,6 @@ describe('doseStore', () => {
     void useDoseStore.getState().actions.addDose(first);
     void useDoseStore.getState().actions.addDose({ ...first, id: 'l2' });
 
-    expect(useDoseStore.getState().logs).toHaveLength(1);
-  });
-
-  it('ID가 같은 기록은 버린다. 연타 한 번이 복용 2회가 되면 안 된다', async () => {
-    const first: DoseLog = { id: 'a', patientId: 'p1', status: 'TAKEN', at: 1000, source: 'CAREGIVER' };
-    const second: DoseLog = { ...first, at: 1200 }; // 실제 시계라면 연타 사이에 시각이 조금 어긋난다
-
-    const p1 = useDoseStore.getState().actions.addDose(first);
-    const p2 = useDoseStore.getState().actions.addDose(second);
-    expect(useDoseStore.getState().logs).toHaveLength(1); // 두 번째는 저장까지 가지 않는다
-
-    await vi.advanceTimersByTimeAsync(400);
-    await Promise.all([p1, p2]);
     expect(useDoseStore.getState().logs).toHaveLength(1);
   });
 

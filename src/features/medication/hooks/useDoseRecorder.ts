@@ -1,10 +1,8 @@
 import { useState } from 'react';
-import type { DoseLog, Patient } from '@/features/medication/model/types';
-import { useDoseStore } from '@/features/medication/store/doseStore';
-import { useClockStore } from '@/features/medication/store/clockStore';
+import type { DoseEntry, Patient } from '@/features/medication/model/types';
+import { useDoseStore } from '@/features/medication/stores/doseStore';
+import { useClockStore } from '@/features/medication/stores/clockStore';
 import { nextLogId } from '@/shared/utils/id';
-
-export type DoseEntry = Omit<DoseLog, 'id' | 'patientId' | 'source' | 'at'>;
 
 /**
  * 카드에서 누른 기록은 전부 담당자의 대리 기록이고(D4), 시각은 가상 시계에서만 나온다.
@@ -23,5 +21,5 @@ export const useDoseRecorder = (patient: Patient) => {
     setLogId(nextLogId());
   };
 
-  return { record };
+  return { record, logId };
 };

@@ -4,9 +4,9 @@ import { addDays, slotToMs, startOfDay, startOfNextDay } from '@/shared/clock/ti
 
 /** 결과와 그 문구. 결과의 종류는 이 표에서만 정한다. */
 export const FOLLOW_UP_TEXT = {
-  SELF_TAKEN: '스스로 먹음',
-  SELF_SKIPPED: '스스로 건너뜀',
-  NO_SELF_RECORD: '스스로 남긴 기록 없음',
+  SELF_TAKEN: '스스로 먹었습니다',
+  SELF_SKIPPED: '스스로 건너뛰었습니다',
+  NO_SELF_RECORD: '스스로 남긴 기록이 없습니다',
 } as const;
 
 export interface FollowUp {
@@ -20,7 +20,7 @@ export interface FollowUp {
 const graceEnd = (day: number, slot: string) => slotToMs(day, slot) + GRACE_MS;
 
 /** 환자와 닿아서 슬롯을 닫은 기록. 유예 안은 알람이 일하는 시간이라 연락으로 치지 않는다 (P2). */
-const isContact = (l: DoseLog, now: number) =>
+export const isContact = (l: DoseLog, now: number) =>
   l.source === 'CAREGIVER' &&
   (l.status === 'TAKEN' || l.status === 'SKIPPED') &&
   l.slotTime !== undefined &&

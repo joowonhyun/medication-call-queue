@@ -1,7 +1,14 @@
-import type { AdhdPatient, DoseLog } from '@/features/medication/model/types';
-import { fmtTime, slotToMs, startOfDay } from '@/shared/clock/time';
-import { GRACE_MS, type AttentionLevel, type PatientAssessment, type SlotView } from './types';
+import { DOSE_STATUS, type AdhdPatient, type DoseLog } from '@/features/medication/model/types';
+import { slotToMs, startOfDay } from '@/shared/clock/time';
+import { GRACE_MS, type AttentionLevel, type PatientAssessment, type SlotStatus, type SlotView } from './types';
 import { todayLogs } from './todayLogs';
+
+/** 아직 닫히지 않은 약의 상태. 유예가 끝나야 '기록 없음'이 된다. */
+const resolveOpenStatus = (slotMs: number, now: number): SlotStatus => {
+  if (now >= slotMs + GRACE_MS) return 'UNVERIFIED';
+  if (now >= slotMs) return 'DUE';
+  return 'UPCOMING';
+};
 
 /**
  * ADHD(고정 스케줄)는 안 먹는 것·늦는 것이 위험이다 (P5).
@@ -15,15 +22,11 @@ export const assessAdhd = (p: AdhdPatient, logs: DoseLog[], now: number): Patien
   const slots: SlotView[] = p.slots.map((time) => {
     // 슬롯을 닫는 건 TAKEN/SKIPPED만이다. UNREACHED는 시도 기록일 뿐 항목을 유지한다 (D9).
     const log = today.find((l) => l.slotTime === time && (l.status === 'TAKEN' || l.status === 'SKIPPED'));
-    if (log) return { time, status: log.status === 'TAKEN' ? 'TAKEN' : 'SKIPPED', log };
+    if (log) return { time, status: log.status === 'TAKEN' ? DOSE_STATUS.TAKEN : DOSE_STATUS.SKIPPED, log };
 
     const attempts = today.filter((l) => l.slotTime === time && l.status === 'UNREACHED');
     const attemptedAt = attempts.length > 0 ? Math.max(...attempts.map((l) => l.at)) : undefined;
-
-    const slotMs = slotToMs(ds, time);
-    if (now >= slotMs + GRACE_MS) return { time, status: 'UNVERIFIED', attemptedAt };
-    if (now >= slotMs) return { time, status: 'DUE' };
-    return { time, status: 'UPCOMING' };
+    return { time, status: resolveOpenStatus(slotToMs(ds, time), now), attemptedAt };
   });
 
   const unverified = slots.filter((s) => s.status === 'UNVERIFIED');
@@ -34,15 +37,10 @@ export const assessAdhd = (p: AdhdPatient, logs: DoseLog[], now: number): Patien
   const attempted = unverifiedCount > 0 && unverified.every((s) => s.attemptedAt !== undefined);
 
   let level: AttentionLevel = 'OK';
-  const reasons: string[] = [];
   if (unverifiedCount > 0) {
     level = 'URGENT';
-    reasons.push(`확인 필요 ${unverifiedCount}건`);
-    const lastAttempt = unverified.reduce((max, s) => Math.max(max, s.attemptedAt ?? 0), 0);
-    if (lastAttempt > 0) reasons.push(`연락 시도 ${fmtTime(lastAttempt)}`);
   } else if (dueSlot) {
     level = 'WATCH';
-    reasons.push(`${dueSlot} 복용 시간`);
   } else if (!unresolved) {
     level = 'DONE';
   }
@@ -52,7 +50,6 @@ export const assessAdhd = (p: AdhdPatient, logs: DoseLog[], now: number): Patien
     level,
     score: unverifiedCount,
     attempted,
-    reasons,
     detail: { kind: 'ADHD', slots, unverifiedCount, dueSlot },
   };
 };

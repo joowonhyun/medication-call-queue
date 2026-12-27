@@ -1,4 +1,4 @@
-import { useDoseStore } from '@/features/medication/store/doseStore';
+import { useDoseStore } from '@/features/medication/stores/doseStore';
 
 /**
  * 저장 실패를 일부러 만든다. 롤백이 실제로 도는지 화면에서 직접 볼 수 있어야 한다.

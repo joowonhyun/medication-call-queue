@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { demoLogs } from '@/features/medication/data/demoData';
-import { useClockStore } from '@/features/medication/store/clockStore';
-import { useDoseStore } from '@/features/medication/store/doseStore';
+import { demoLogs } from '@/features/medication/mocks/demoData';
+import { useClockStore } from '@/features/medication/stores/clockStore';
+import { useDoseStore } from '@/features/medication/stores/doseStore';
 import { DashboardContent } from './DashboardContent';
 
 /**
@@ -14,11 +14,11 @@ import { DashboardContent } from './DashboardContent';
  * 화면을 하이드레이션 이후에만 그린다. 이유가 둘이다.
  * 1. 시계 앵커가 '실행 시각'에서 나오므로 서버에서 미리 그린 값과 어긋난다.
  * 2. zustand는 하이드레이션 렌더에서 현재 상태가 아니라 초기 상태를 돌려준다.
- *    그 시점에 정렬 스냅샷을 뜨면 "로그 0건" 기준으로 굳어 첫 화면 순서가 통째로 틀어진다.
+ *    그대로 그리면 "로그 0건" 기준으로, 전화할 필요 없는 사람까지 먼저 보인다.
  *    그래서 본체를 자식으로 내려, 본체의 첫 렌더 자체가 하이드레이션 이후가 되게 한다.
  *
  * 시드도 같은 이유로 여기서 한다. 부모의 effect는 본체가 마운트되기 전에 돌기 때문에
- * 본체의 첫 렌더가 이미 채워진 로그를 본다. (본체 안에서 시드하면 스냅샷이 0건으로 굳는다.)
+ * 본체의 첫 렌더가 이미 채워진 로그를 본다.
  */
 export const Dashboard = () => {
   const [mounted, setMounted] = useState(false);

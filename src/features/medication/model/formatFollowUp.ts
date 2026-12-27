@@ -11,5 +11,5 @@ const DAY_TEXT = ['오늘', '어제', '그제'];
 export const formatFollowUp = ({ result, contactAt, contactSlot, nextDay, nextSlot }: FollowUp, now: number) => {
   // 줄바꿈 없는 공백(\u00a0)으로 잇는다. 좁은 카드에서 '오늘'과 '08:00'이 다른 줄로 갈라지지 않게 한다.
   const doseText = (day: number, slot: string) => `${DAY_TEXT[diffDays(now, day)]}\u00a0${slot}\u00a0약`;
-  return `${doseText(contactAt, contactSlot)} 연락 뒤, ${doseText(nextDay, nextSlot)}은 ${FOLLOW_UP_TEXT[result]}`;
+  return `${doseText(contactAt, contactSlot)}은 연락해서 확인했고, ${doseText(nextDay, nextSlot)}은 ${FOLLOW_UP_TEXT[result]}.`;
 };

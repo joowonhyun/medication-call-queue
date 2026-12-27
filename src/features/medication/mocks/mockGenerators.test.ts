@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { generatePatients } from './mockPatients';
 import { generateLogs } from './mockLogs';
-import { makeAnchor } from '@/features/medication/store/clockStore';
+import { makeAnchor } from '@/features/medication/stores/clockStore';
 import { GRACE_MS } from '@/features/medication/model/assessment/types';
 import { addDays, fmtTime, slotToMs, startOfDay } from '@/shared/clock/time';
 

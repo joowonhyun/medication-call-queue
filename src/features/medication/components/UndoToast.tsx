@@ -1,32 +1,19 @@
-import { useDoseStore } from '@/features/medication/store/doseStore';
+import { useRecordNotice } from '@/features/medication/hooks/useRecordNotice';
+import type { Patient } from '@/features/medication/model/types';
 
-export const UndoToast = () => {
-  const pendingUndo = useDoseStore((s) => s.pendingUndo);
-  const error = useDoseStore((s) => s.error);
-  const { undoLast, dismissError } = useDoseStore((s) => s.actions);
-  if (!pendingUndo && !error) return null;
+export const UndoToast = ({ patients }: { patients: Patient[] }) => {
+  const notice = useRecordNotice(patients);
+  if (!notice) return null;
 
   return (
     <div
-      role={error ? 'alert' : 'status'}
-      aria-live={error ? 'assertive' : 'polite'}
-      className="fixed inset-x-5 bottom-28 z-20 mx-auto flex max-w-md items-center gap-3 rounded-card bg-ink px-5 py-4 text-white shadow-card"
+      role={notice.isError ? 'alert' : 'status'}
+      className="fixed inset-x-5 bottom-5 z-20 mx-auto flex max-w-md items-center gap-3 rounded-card bg-ink py-2 pr-2 pl-5 text-white shadow-card"
     >
-      {error ? (
-        <>
-          <span className="text-[15px] font-medium">{error}</span>
-          <button className="ml-auto text-[15px] font-bold text-danger" onClick={dismissError}>
-            닫기
-          </button>
-        </>
-      ) : (
-        <>
-          <span className="text-[15px] font-medium">기록했어요</span>
-          <button className="ml-auto text-[15px] font-bold text-primary" onClick={() => void undoLast()}>
-            실행 취소
-          </button>
-        </>
-      )}
+      <span className="text-[15px] font-medium">{notice.message}</span>
+      <button type="button" className="ml-auto h-11 shrink-0 px-3 text-[15px] font-bold text-[#7ab4ff]" onClick={notice.act}>
+        {notice.actionLabel}
+      </button>
     </div>
   );
-}
+};

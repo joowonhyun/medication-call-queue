@@ -1,10 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { TimeControls } from './TimeControls';
-import { demoLogs, demoPatients, mergeLogs } from '@/features/medication/data/demoData';
+import { demoLogs, demoPatients, mergeLogs } from '@/features/medication/mocks/demoData';
 import { assessPatient } from '@/features/medication/model/assessment/assessPatient';
-import { makeAnchor, useClockStore } from '@/features/medication/store/clockStore';
-import { useDoseStore } from '@/features/medication/store/doseStore';
+import { makeAnchor, useClockStore } from '@/features/medication/stores/clockStore';
+import { useDoseStore } from '@/features/medication/stores/doseStore';
 import { addDays, startOfDay } from '@/shared/clock/time';
 import type { DoseLog } from '@/features/medication/model/types';
 

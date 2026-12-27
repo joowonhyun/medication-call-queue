@@ -5,8 +5,9 @@ process.env.TZ = 'America/New_York';
 import { describe, it, expect } from 'vitest';
 import { generatePatients } from './mockPatients';
 import { generateLogs } from './mockLogs';
-import { assessPatient } from '@/features/medication/model/assessment/assessPatient';
-import { makeAnchor } from '@/features/medication/store/clockStore';
+import { buildCallQueue } from '@/features/medication/model/callQueue';
+import { formatCallCard } from '@/features/medication/model/formatCallCard';
+import { makeAnchor } from '@/features/medication/stores/clockStore';
 import { addDays, fmtTime, slotToMs, startOfDay } from '@/shared/clock/time';
 
 // 서머타임 시작일(23시간), 종료일(25시간), 평범한 날, 연말
@@ -22,7 +23,6 @@ describe('다른 시간대·다른 날짜에서 열어도 화면이 성립한다
     const anchor = makeAnchor(day);
     const patients = generatePatients();
     const logs = generateLogs(patients, anchor, anchor);
-    const assessments = patients.map((p) => assessPatient(p, logs, anchor));
 
     // 1) 시계는 언제나 그날 아침 09:30을 가리킨다
     expect(fmtTime(anchor)).toBe('09:30');
@@ -41,8 +41,8 @@ describe('다른 시간대·다른 날짜에서 열어도 화면이 성립한다
     }
 
     // 4) 화면이 '의미 있으려면' 오늘 처리할 대상이 실제로 있어야 한다
-    const urgent = assessments.filter((a) => a.level === 'URGENT');
-    expect(urgent.length).toBeGreaterThan(0);
-    expect(urgent.every((a) => a.reasons.length > 0)).toBe(true); // 왜 올라왔는지도 붙어 있다
+    const { waiting } = buildCallQueue(patients, logs, anchor);
+    expect(waiting.length).toBeGreaterThan(0);
+    expect(waiting.every((e) => formatCallCard(e, anchor).facts.length > 0)).toBe(true); // 왜 올라왔는지도 붙어 있다
   });
 });

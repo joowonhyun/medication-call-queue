@@ -1,5 +1,4 @@
 import type { DoseLog, PainkillerPatient } from '@/features/medication/model/types';
-import { fmtTime } from '@/shared/clock/time';
 import type { AttentionLevel, PatientAssessment } from './types';
 import { todayLogs } from './todayLogs';
 
@@ -30,30 +29,24 @@ export const assessPainkiller = (p: PainkillerPatient, logs: DoseLog[], now: num
   const lastAck = lastAckIdx >= 0 ? today[lastAckIdx] : null;
   const acked = lastAckIdx > lastTakenIdx;
 
-  const reasons: string[] = [];
+  // 전화를 안 받은 것도 같은 이유로 순서로 본다. 그 뒤에 또 먹었으면 새로 전화할 일이다.
+  const lastUnreachedIdx = today.findLastIndex((l) => l.status === 'UNREACHED');
+  const attemptedAt = lastUnreachedIdx > lastTakenIdx ? today[lastUnreachedIdx].at : null;
+
   let level: AttentionLevel = 'OK';
   let score = 0;
-  if (overMax) reasons.push(`1일 한도 초과 (${dosesToday}/${p.maxDailyDoses}회)`);
-  if (intervalViolations > 0) reasons.push(`복용 간격 미달 ${intervalViolations}건`);
-  if (reasons.length > 0) {
+  if (overMax || intervalViolations > 0) {
     score = 100 + intervalViolations * 2 + (overMax ? 3 : 0); // 신체 위해 우선 (D11)
-    if (acked) {
-      level = 'WATCH';
-      reasons.push(`확인함 ${fmtTime(lastAck!.at)}`);
-    } else {
-      level = 'URGENT';
-    }
+    level = acked ? 'WATCH' : 'URGENT';
   } else if (dosesToday === p.maxDailyDoses) {
     level = 'WATCH';
-    reasons.push(`오늘 한도 도달 (${dosesToday}/${p.maxDailyDoses}회)`);
   }
 
   return {
     patientId: p.id,
     level,
     score,
-    attempted: false,
-    reasons,
+    attempted: level === 'URGENT' && attemptedAt !== null,
     detail: {
       kind: 'PAINKILLER',
       dosesToday,
@@ -62,7 +55,9 @@ export const assessPainkiller = (p: PainkillerPatient, logs: DoseLog[], now: num
       nextAllowedAt,
       intervalViolations,
       overMax,
+      minIntervalHours: p.minIntervalHours,
       ackedAt: lastAck?.at ?? null,
+      attemptedAt,
     },
   };
 };

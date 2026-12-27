@@ -3,7 +3,7 @@ import { assessPatient } from './assessPatient';
 import { compareAssessments } from './compare';
 import { GRACE_MS, type PatientAssessment } from './types';
 import type { AdhdPatient, PainkillerPatient, DoseLog } from '@/features/medication/model/types';
-import { makeAnchor } from '@/features/medication/store/clockStore';
+import { makeAnchor } from '@/features/medication/stores/clockStore';
 import { startOfDay, slotToMs } from '@/shared/clock/time';
 
 const anchor = makeAnchor(new Date(2026, 7, 28)); // 로컬 08-28 09:30 고정
@@ -60,7 +60,6 @@ describe('ADHD 판정', () => {
     expect(adhdDetail(tried).slots[0].status).toBe('UNVERIFIED');
     expect(adhdDetail(tried).slots[0].attemptedAt).toBe(slotToMs(ds, '09:10'));
     expect(tried.attempted).toBe(true);
-    expect(tried.reasons).toContain('연락 시도 09:10');
 
     const untried = assessPatient(adhd(['08:00']), [], anchor);
     expect(untried.attempted).toBe(false);
@@ -98,7 +97,6 @@ describe('PRN(진통제) 판정', () => {
 
     const acked = assessPatient(prn(6, 4), [...violation, ack('p2', slotToMs(ds, '09:00'))], anchor);
     expect(acked.level).toBe('WATCH');
-    expect(acked.reasons).toContain('확인함 09:00');
     expect(prnDetail(acked).ackedAt).toBe(slotToMs(ds, '09:00'));
 
     const again = assessPatient(prn(6, 4), [...violation, ack('p2', slotToMs(ds, '09:00')), taken('p2', slotToMs(ds, '09:20'))], anchor);

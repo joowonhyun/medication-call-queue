@@ -81,9 +81,9 @@ contactOutcome?: 'TAKEN_ON_CALL' | 'ALREADY_TAKEN'; // 확인 필요 슬롯을 T
 | `model/formatFollowUp.ts` (새 파일) | 결과를 문구로 바꾸는 `formatFollowUp` |
 | `components/SlotRow.tsx` | 버튼 2x2, 닫힌 슬롯 메모 |
 | `components/PatientCard.tsx`, `PatientQueuePanel.tsx`, `DashboardContent.tsx` | 한 줄 표시와 값 전달 |
-| `hooks/useDashboard.ts` | 환자별 `followUp` 계산 |
-| `data/mockLogs.ts`, `demoScenarios.ts`, `demoData.ts` | 고정 난수, 이틀치, 병합 함수 |
-| `store/clockStore.ts` | 앱을 연 날 `base` |
+| `hooks/useFollowUps.ts` | 환자별 `followUp` 계산 |
+| `mocks/mockLogs.ts`, `demoScenarios.ts`, `demoData.ts` | 고정 난수, 이틀치, 병합 함수 |
+| `stores/clockStore.ts` | 앱을 연 날 `base` |
 | `components/Dashboard.tsx`, `TimeControls.tsx` | `base` 전달, 매 이동마다 병합 함수 호출 |
 
 문서는 README의 버튼 설명, 테스트 수, 스크린샷과 DECISIONS의 도즈 상태도를 함께 고친다.
@@ -122,7 +122,7 @@ contactOutcome?: 'TAKEN_ON_CALL' | 'ALREADY_TAKEN'; // 확인 필요 슬롯을 T
 
 - `followUp.ts`: `resolveFollowUp(patient, logs, now): FollowUp | null`, `FollowUp = { result: 'SELF_TAKEN' | 'SELF_SKIPPED' | 'NO_SELF_RECORD'; contactAt: number; contactSlot: string; nextDay: number; nextSlot: string }`.
 - `formatFollowUp.ts`: `formatFollowUp(followUp, now): string`. 결과의 종류와 문구는 `followUp.ts`의 표 하나에서 정한다.
-- `useDashboard`가 문장으로 바꾼 `followUps: Map<string, string>`을 만들고 카드까지 내려 준다. 카드는 그리기만 한다.
+- `useFollowUps`가 문장으로 바꾼 `followUps: Map<string, string>`을 만들고 카드까지 내려 준다. 카드는 그리기만 한다.
 - 이틀보다 오래된 연락은 다음 약의 데모 기록이 없으므로 `null`로 둔다. 기록 없음으로 단정하지 않는다.
 - 확인: 3슬롯 환자에게 "전화받고 먹었어요"를 누르고 "+1일"로 옮기면 카드에 한 줄이 나온다.
 
