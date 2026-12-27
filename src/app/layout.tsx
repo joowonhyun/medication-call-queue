@@ -3,8 +3,8 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: '담당자 복약 대시보드',
-  description: '담당 환자의 오늘 복약 상태를 확인하고 바로 처리하는 담당자용 대시보드',
+  title: '복약 관리 담당자 대시보드',
+  description: '맡은 환자의 오늘 복약 상태를 확인하고 바로 처리하는 복약 관리 담당자용 대시보드',
 };
 
 // 기준 뷰포트 390px, 한 손 조작: 확대 없이 읽히는 크기로 그린다.
