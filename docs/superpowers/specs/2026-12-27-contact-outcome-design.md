@@ -1,6 +1,6 @@
 # 연락 결과와 다음 약 확인 설계
 
-2026-12-27 확정. 코드는 구현했고 README, DECISIONS, 화면 사진은 아직 고치지 않았다.
+2026-12-27 확정. 구현과 문서 반영을 마쳤다.
 
 ## 목적
 
@@ -26,11 +26,11 @@
 
 | 결과 | 문구 예 |
 |---|---|
-| `SELF_TAKEN` | 지난 연락(어제 19:00 약) 뒤 다음 약은 스스로 먹음 |
-| `SELF_SKIPPED` | 지난 연락(어제 19:00 약) 뒤 다음 약은 스스로 건너뜀 |
-| `NO_SELF_RECORD` | 지난 연락(어제 19:00 약) 뒤 다음 약은 스스로 남긴 기록 없음 |
+| `SELF_TAKEN` | 어제 19:00 약 연락 뒤, 오늘 08:00 약은 스스로 먹음 |
+| `SELF_SKIPPED` | 어제 19:00 약 연락 뒤, 오늘 08:00 약은 스스로 건너뜀 |
+| `NO_SELF_RECORD` | 어제 19:00 약 연락 뒤, 오늘 08:00 약은 스스로 남긴 기록 없음 |
 
-괄호 안은 연락한 시각이 아니라 연락이 닫은 슬롯이다. 그제 마지막 약에 연락했으면 다음 약이 어제이므로 "그제"까지 쓴다.
+앞의 시각은 연락한 시각이 아니라 연락이 닫은 슬롯이다. 뒤의 시각을 함께 적는 것은 다음 약이 어제 약일 때 오늘 약으로 읽히지 않게 하려는 것이다. 그제 마지막 약에 연락했으면 다음 약이 어제이므로 "그제"까지 쓴다.
 
 ## 데이터
 
@@ -120,7 +120,7 @@ contactOutcome?: 'TAKEN_ON_CALL' | 'ALREADY_TAKEN'; // 확인 필요 슬롯을 T
 
 ### 3. 다음 약 한 줄
 
-- `followUp.ts`: `resolveFollowUp(patient, logs, now): FollowUp | null`, `FollowUp = { result: 'SELF_TAKEN' | 'SELF_SKIPPED' | 'NO_SELF_RECORD'; contactAt: number; contactSlot: string }`.
+- `followUp.ts`: `resolveFollowUp(patient, logs, now): FollowUp | null`, `FollowUp = { result: 'SELF_TAKEN' | 'SELF_SKIPPED' | 'NO_SELF_RECORD'; contactAt: number; contactSlot: string; nextDay: number; nextSlot: string }`.
 - `formatFollowUp.ts`: `formatFollowUp(followUp, now): string`. 결과의 종류와 문구는 `followUp.ts`의 표 하나에서 정한다.
 - `useDashboard`가 문장으로 바꾼 `followUps: Map<string, string>`을 만들고 카드까지 내려 준다. 카드는 그리기만 한다.
 - 이틀보다 오래된 연락은 다음 약의 데모 기록이 없으므로 `null`로 둔다. 기록 없음으로 단정하지 않는다.

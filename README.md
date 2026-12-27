@@ -8,20 +8,20 @@
 |---|---|
 | **실행** | 아래 `pnpm dev` · 모바일 390px 기준 (배포는 현재 비공개) |
 | **스택** | Next.js 16 App Router(React Compiler) · TypeScript · Tailwind v4 · Zustand · Vitest |
-| **검증** | 테스트 69개 · 린트 0 · 타입 0 · 프로덕션 빌드로 상태 전이 실측 |
+| **검증** | 테스트 105개 · 린트 0 · 타입 0 · 프로덕션 빌드로 상태 전이 실측 |
 | **깊이** | [설계 결정](docs/DECISIONS.md) · [진단 기록](docs/DIAGNOSIS.md) · [발전 계획](docs/ROADMAP.md) |
 
 | 아침 첫 화면 | 유형이 다르면 버튼도 다르다 | 위험한 기록만 되묻는다 |
 |---|---|---|
-| ![요약 타일과 처리 대기열](docs/screen-queue.png) | ![진통제 2버튼과 ADHD 3버튼](docs/screen-actions.png) | ![복용 간격 미달 확인](docs/screen-confirm.png) |
-| 요약은 한 줄, 집계는 접고, 첫 화면이 곧바로 큐다 | 진통제는 `확인함`/`먹었음`, ADHD는 `먹었음`/`건너뜀`/`연락 안 됨` | 간격이 안 됐어도 막지 않고 묻기만 한다 |
+| ![요약 타일과 처리 대기열](docs/screen-queue.png) | ![ADHD 확인 필요 카드의 버튼 4개와 연락 뒤 결과 한 줄](docs/screen-actions.png) | ![복용 간격 미달 확인](docs/screen-confirm.png) |
+| 요약은 한 줄, 집계는 접고, 첫 화면이 곧바로 큐다 | 진통제는 `확인함`/`먹었음`, ADHD는 `전화받고 먹었어요`/`이미 먹었대요`/`건너뜀`/`연락 안 됨` | 간격이 안 됐어도 막지 않고 묻기만 한다 |
 
 ## 실행 방법
 
 ```bash
 pnpm install     # pnpm이 없다면 corepack enable
 pnpm dev         # http://localhost:3000
-pnpm test        # vitest 69개
+pnpm test        # vitest 105개
 pnpm typecheck   # tsc --noEmit
 pnpm lint        # oxlint
 pnpm build       # 정적 export → out/
@@ -50,9 +50,11 @@ pnpm build       # 정적 export → out/
 
 **2. 낙관적 업데이트 + 롤백 + 5초 실행 취소** — 체크는 즉시 반영, 저장 실패 시 자동 롤백, 성공 시 5초간 되돌리기. 하단 '실패시키기' 토글로 롤백을 직접 재현할 수 있다.
 
-<img src="docs/undo-flow.gif" alt="먹었음을 누르면 즉시 반영되고 토스트에서 실행 취소하면 되돌아온다" width="330">
+<img src="docs/undo-flow.gif" alt="전화받고 먹었어요를 누르면 즉시 반영되고 토스트에서 실행 취소하면 되돌아온다" width="330">
 
 **3. 정렬 스냅샷** — 정렬 키가 곧 판정이라 매 렌더 정렬하면 방금 누른 카드가 손끝에서 목록 밖으로 튄다. 표시(판정)는 실시간, 배치(순서)는 스냅샷으로 나눴다.
+
+**4. 연락한 다음 약의 결과** — 연락으로 먹은 것과 이미 먹었던 것을 나눠 기록하고, 그 다음 약을 환자가 스스로 챙겼는지 카드에 한 줄로 보인다. 연락 뒤에 일어난 일일 뿐 연락 덕분이라는 증거는 아니므로 순서와 등급에는 쓰지 않는다([한계](docs/DECISIONS.md#연락한-다음-약)).
 
 ## 진단 기록
 
