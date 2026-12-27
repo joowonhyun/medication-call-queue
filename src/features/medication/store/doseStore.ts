@@ -52,12 +52,18 @@ export const useDoseStore = create<DoseStore>((set, get) => {
       setFailNext: (failNext) => set({ failNext }),
 
       addDose: async (log) => {
-        // 같은 가상 시각에 같은 기록이 또 들어오면 버린다.
-        // 시계가 멈춰 있으므로 연타(같은 버튼 두 번)는 항상 같은 at으로 도착하고,
-        // 두 번째 탭은 첫 탭의 결과가 반영되기 전 화면을 보고 눌린 것이다.
+        // ID가 같으면 같은 화면에서 나온 연타다(ID는 버튼이 나타날 때 정해진다).
         // 진통제에서 이걸 막지 않으면 오탭 한 번이 '복용 2회 + 간격 미달 위반'을 만든다.
+        // 진통제를 시각으로 거르지 않는 이유: 간격 확인을 거친 두 번째 복용도 시각이 같을 수 있다.
+        // 슬롯 기록은 시각으로도 거른다. '연락 안 됨'은 눌러도 버튼이 남아 새 ID로 또 눌린다.
         const duplicate = get().logs.some(
-          (l) => l.patientId === log.patientId && l.status === log.status && l.slotTime === log.slotTime && l.at === log.at,
+          (l) =>
+            l.id === log.id ||
+            (log.slotTime !== undefined &&
+              l.patientId === log.patientId &&
+              l.status === log.status &&
+              l.slotTime === log.slotTime &&
+              l.at === log.at),
         );
         if (duplicate) return;
 

@@ -64,9 +64,27 @@ describe('doseStore', () => {
     expect(useDoseStore.getState().error).toBeTruthy();
   });
 
-  it('같은 가상 시각의 중복 기록은 버린다. 연타 한 번이 복용 2회가 되면 안 된다', async () => {
+  it('진통제는 시각이 같아도 ID가 다르면 둘 다 남는다. 확인하고 누른 두 번째 복용을 버리면 안 된다', () => {
     const first: DoseLog = { id: 'a', patientId: 'p1', status: 'TAKEN', at: 1000, source: 'CAREGIVER' };
-    const second: DoseLog = { ...first, id: 'b' }; // 같은 환자·같은 시각의 두 번째 탭
+
+    void useDoseStore.getState().actions.addDose(first);
+    void useDoseStore.getState().actions.addDose({ ...first, id: 'b' });
+
+    expect(useDoseStore.getState().logs).toHaveLength(2);
+  });
+
+  it('슬롯 기록은 ID가 달라도 같은 시각이면 버린다. 연락 안 됨은 눌러도 버튼이 남아 새 ID로 또 눌린다', () => {
+    const first: DoseLog = { ...log, status: 'UNREACHED' };
+
+    void useDoseStore.getState().actions.addDose(first);
+    void useDoseStore.getState().actions.addDose({ ...first, id: 'l2' });
+
+    expect(useDoseStore.getState().logs).toHaveLength(1);
+  });
+
+  it('ID가 같은 기록은 버린다. 연타 한 번이 복용 2회가 되면 안 된다', async () => {
+    const first: DoseLog = { id: 'a', patientId: 'p1', status: 'TAKEN', at: 1000, source: 'CAREGIVER' };
+    const second: DoseLog = { ...first, at: 1200 }; // 실제 시계라면 연타 사이에 시각이 조금 어긋난다
 
     const p1 = useDoseStore.getState().actions.addDose(first);
     const p2 = useDoseStore.getState().actions.addDose(second);
