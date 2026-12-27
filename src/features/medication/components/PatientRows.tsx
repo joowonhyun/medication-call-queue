@@ -3,22 +3,31 @@ import { formatCallCard } from '@/features/medication/model/formatCallCard';
 
 interface PatientRowsProps {
   entries: CallEntry[];
+  current: CallEntry | null;
   now: number;
   onOpen: (patientId: string) => void;
 }
 
-/** 이름과 이유 한 줄. 누르면 그 사람을 위쪽 카드로 연다. */
-export const PatientRows = ({ entries, now, onOpen }: PatientRowsProps) => (
-  <ul className="space-y-2">
-    {entries.map((entry) => (
-      <li key={entry.patient.id}>
+const toRow = (entry: CallEntry, current: CallEntry | null, now: number) => ({
+  id: entry.patient.id,
+  name: entry.patient.name,
+  isCurrent: entry === current,
+  ...formatCallCard(entry, now),
+});
+
+/** 이름과 이유 한 줄. 누르면 그 사람을 카드로 연다. */
+export const PatientRows = ({ entries, current, now, onOpen }: PatientRowsProps) => (
+  <ul>
+    {entries.map((entry) => toRow(entry, current, now)).map(({ id, name, short, isDanger, isCurrent }) => (
+      <li key={id}>
         <button
           type="button"
-          className="flex min-h-12 w-full items-center gap-3 rounded-btn bg-surface px-4 py-3 text-left text-[15px] active:bg-line"
-          onClick={() => onOpen(entry.patient.id)}
+          aria-current={isCurrent}
+          className="-mx-3 flex min-h-[54px] w-[calc(100%+24px)] items-center justify-between gap-3 rounded-xl px-3 text-left hover:bg-line/50 active:bg-line aria-[current=true]:bg-surface"
+          onClick={() => onOpen(id)}
         >
-          <span className="shrink-0 font-bold">{entry.patient.name}</span>
-          <span className="font-medium text-ink-sub">{formatCallCard(entry, now).title}</span>
+          <span className="shrink-0 text-lg font-bold">{name}</span>
+          <span className={`text-right text-base ${isDanger ? 'font-semibold text-danger' : 'font-medium text-ink-sub'}`}>{short}</span>
         </button>
       </li>
     ))}

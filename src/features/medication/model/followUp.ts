@@ -4,9 +4,9 @@ import { addDays, slotToMs, startOfDay, startOfNextDay } from '@/shared/clock/ti
 
 /** 결과와 그 문구. 결과의 종류는 이 표에서만 정한다. */
 export const FOLLOW_UP_TEXT = {
-  SELF_TAKEN: '스스로 먹었습니다',
-  SELF_SKIPPED: '스스로 건너뛰었습니다',
-  NO_SELF_RECORD: '스스로 남긴 기록이 없습니다',
+  SELF_TAKEN: '스스로 먹었어요',
+  SELF_SKIPPED: '스스로 건너뛰었어요',
+  NO_SELF_RECORD: '스스로 남긴 기록이 없어요',
 } as const;
 
 export interface FollowUp {

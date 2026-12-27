@@ -11,10 +11,11 @@ export const assessPainkiller = (p: PainkillerPatient, logs: DoseLog[], now: num
   const taken = today.filter((l) => l.status === 'TAKEN').sort((a, b) => a.at - b.at);
 
   const intervalMs = p.minIntervalHours * 3_600_000;
-  let intervalViolations = 0;
-  for (let i = 1; i < taken.length; i++) {
-    if (taken[i].at - taken[i - 1].at < intervalMs) intervalViolations++;
-  }
+  const doses = taken.map(({ at }, i) => {
+    const sinceLast = i > 0 ? at - taken[i - 1].at : null;
+    return { at, sinceLast, isTooSoon: sinceLast !== null && sinceLast < intervalMs };
+  });
+  const intervalViolations = doses.filter((d) => d.isTooSoon).length;
 
   const dosesToday = taken.length;
   const overMax = dosesToday > p.maxDailyDoses;
@@ -49,10 +50,12 @@ export const assessPainkiller = (p: PainkillerPatient, logs: DoseLog[], now: num
     attempted: level === 'URGENT' && attemptedAt !== null,
     detail: {
       kind: 'PAINKILLER',
+      doses,
       dosesToday,
       maxDailyDoses: p.maxDailyDoses,
       lastTakenAt: last?.at ?? null,
       nextAllowedAt,
+      nextDoseAt: dosesToday < p.maxDailyDoses ? nextAllowedAt : null,
       intervalViolations,
       overMax,
       minIntervalHours: p.minIntervalHours,

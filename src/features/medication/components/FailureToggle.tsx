@@ -9,10 +9,10 @@ export const FailureToggle = () => {
   const setFailNext = useDoseStore((s) => s.actions.setFailNext);
 
   return (
-    <label className="mt-2 flex items-center gap-2 text-[13px] font-medium text-ink-mute">
+    <label className="mt-3 flex items-center gap-2 text-sm font-medium text-ink-sub">
       <input
         type="checkbox"
-        className="size-4 accent-primary"
+        className="size-4 accent-ink"
         checked={failNext}
         onChange={(e) => setFailNext(e.target.checked)}
       />

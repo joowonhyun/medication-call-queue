@@ -32,6 +32,14 @@ export const slotToMs = (dayStart: number, hhmm: string) => {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m).getTime();
 };
 
+/** 5,400,000 → '1시간 30분'. 1분보다 짧으면 '0분'이다. 줄이 바뀌어도 갈라지지 않게 줄바꿈 없는 공백으로 잇는다. */
+export const fmtDuration = (ms: number) => {
+  const minutes = Math.floor(ms / 60_000);
+  const [h, m] = [Math.floor(minutes / 60), minutes % 60];
+  if (h === 0) return `${m}분`;
+  return m === 0 ? `${h}시간` : `${h}시간\u00a0${m}분`;
+};
+
 export const fmtTime = (ms: number) => {
   const d = new Date(ms);
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;

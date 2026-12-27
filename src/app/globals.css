@@ -1,48 +1,37 @@
 @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 @import "tailwindcss";
 
-/* 토스 디자인 언어: 연회색 바탕 위 흰 카드, 절제된 그림자, 4px 그리드 */
+/* 검정, 회색, 빨강만 쓴다. 상자와 그림자 대신 글자 크기와 여백, 회색 바탕 하나로 구역을 나눈다. */
 @theme {
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
     system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 
-  --color-bg: #f2f4f6;
   --color-surface: #ffffff;
+  --color-fill: #eeeff1;
+  --color-line: #dcdde0;
 
-  --color-ink: #191f28;
-  --color-ink-sub: #4e5968;
-  --color-ink-mute: #8b95a1;
-  --color-line: #e5e8eb;
-  --color-fill: #f2f4f6;
+  /* 글자색은 흰 바탕과 회색 바탕 모두에서 대비 4.5:1을 넘는 값으로 고른다. */
+  --color-ink: #17181a;
+  --color-ink-sub: #5f6268;
+  --color-ink-mute: #8b8e94; /* 시간 줄의 빈 점처럼 글자가 아닌 표시에만 쓴다 */
+  --color-danger: #cc1f1a;
 
-  --color-primary: #3182f6;
-  --color-primary-pressed: #1b64da;
-  --color-danger: #f04452;
-  --color-warn: #ff9500;
-  --color-success: #00b27a;
-
-  --color-danger-bg: #ffeff0;
-  --color-warn-bg: #fff4e5;
-  --color-success-bg: #e8f8f2;
-  --color-primary-bg: #e8f3ff;
-
-  --radius-card: 16px;
-  --radius-btn: 8px;
-
-  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --radius-btn: 14px;
 }
 
 @layer base {
-  html {
-    background: var(--color-bg);
-  }
   body {
-    background: var(--color-bg);
+    background: var(--color-surface);
     color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
     word-break: keep-all;
   }
   button {
     cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
   }
 }

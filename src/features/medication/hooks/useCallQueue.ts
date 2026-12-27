@@ -16,8 +16,9 @@ export const useCallQueue = (patients: Patient[]) => {
   return {
     queue,
     current,
-    upNext: queue.waiting.filter((e) => e !== current),
-    /** 순서와 상관없이 고른 사람을 연다. 목록은 카드 아래에 있어 맨 위로 올려 줘야 바뀐 것이 보인다. */
+    /** 지금 사람 말고도 전화할 사람이 더 있는지. */
+    hasNext: queue.waiting.some((e) => e !== current),
+    /** 순서와 상관없이 고른 사람을 연다. 휴대폰은 목록이 카드 아래라 맨 위로 올려 줘야 바뀐 것이 보인다. */
     open: (id: string) => {
       setFocus({ id, at: now, isPinned: true });
       window.scrollTo({ top: 0 });

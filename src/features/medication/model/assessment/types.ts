@@ -28,12 +28,20 @@ export interface AdhdDetail {
   dueSlot: string | null;
 }
 
+export interface PainkillerDose {
+  at: number;
+  sinceLast: number | null; // 직전 복용과의 간격(ms). 오늘 첫 복용이면 null
+  isTooSoon: boolean;
+}
+
 export interface PainkillerDetail {
   kind: 'PAINKILLER';
+  doses: PainkillerDose[]; // 오늘 먹은 순서
   dosesToday: number;
   maxDailyDoses: number;
   lastTakenAt: number | null;
-  nextAllowedAt: number | null; // null = 지금 복용 가능
+  nextAllowedAt: number | null; // 간격이 끝나는 시각. null = 간격은 이미 지났다
+  nextDoseAt: number | null; // 화면에 '다음'으로 보일 시각. 하루 횟수를 다 썼으면 간격이 끝나도 다음이 없다
   intervalViolations: number;
   overMax: boolean;
   minIntervalHours: number;

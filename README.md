@@ -16,20 +16,20 @@
 |---|---|
 | **배포** | https://medication-call-queue.vercel.app (모바일 390px 기준, 환자는 모두 가상 데이터) |
 | **스택** | Next.js 16 App Router(React Compiler) · TypeScript · Tailwind v4 · Zustand · Vitest |
-| **검증** | 테스트 112개, 린트 0, 타입 0, 프로덕션 빌드에서 버튼을 눌러 확인 |
+| **검증** | 테스트 128개, 린트 0, 타입 0, 프로덕션 빌드에서 버튼을 눌러 확인 |
 | **깊이** | [설계 결정](docs/DECISIONS.md) · [진단 기록](docs/DIAGNOSIS.md) · [발전 계획](docs/ROADMAP.md) |
 
 | 첫 화면 | 약의 종류에 따라 묻는 것이 다르다 | 위험한 기록만 한 번 더 묻는다 |
 |---|---|---|
-| ![오늘 전화할 사람 6명과 가장 급한 환자 카드](docs/screen-queue.png) | ![ADHD 약 환자 카드와 통화 결과 버튼 네 개](docs/screen-actions.png) | ![복용 간격이 안 됐다는 확인](docs/screen-confirm.png) |
-| 전화할 사람 수, 가장 급한 한 명, 그 다음 순서 | ADHD 약은 "먹었는지", 진통제는 "너무 자주 먹었는지"를 확인한다 | 간격이 안 됐어도 막지 않고 묻기만 한다 |
+| ![전화할 사람 6명과 가장 급한 환자, 약 먹은 시각을 놓은 시간 줄](docs/screen-queue.png) | ![ADHD 약 환자와 통화 결과 버튼 네 개](docs/screen-actions.png) | ![복용 간격이 안 됐다는 확인](docs/screen-confirm.png) |
+| 가장 급한 한 명과 다음 순서. 시간 줄의 점이 몰려 있으면 너무 자주 먹은 것이다 | ADHD 약은 "먹었는지", 진통제는 "너무 자주 먹었는지"를 확인한다 | 간격이 안 됐어도 막지 않고 묻기만 한다 |
 
 ## 실행 방법
 
 ```bash
 pnpm install     # pnpm이 없다면 corepack enable
 pnpm dev         # http://localhost:3000
-pnpm test        # vitest 112개
+pnpm test        # vitest 128개
 pnpm typecheck   # tsc --noEmit
 pnpm lint        # oxlint
 pnpm build       # 정적 export → out/

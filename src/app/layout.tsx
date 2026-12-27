@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 };
 
 // 기준 뷰포트 390px, 한 손 조작: 확대 없이 읽히는 크기로 그린다.
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#f2f4f6' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#ffffff' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

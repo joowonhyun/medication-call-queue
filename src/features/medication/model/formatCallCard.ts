@@ -1,4 +1,4 @@
-import { fmtTime } from '@/shared/clock/time';
+import { fmtDuration, fmtTime } from '@/shared/clock/time';
 import { SLOT_TEXT, type AdhdDetail, type PainkillerDetail, type SlotView } from '@/features/medication/model/assessment/types';
 import type { CallEntry } from './callQueue';
 import { resolveTargetSlot } from './callSteps';
@@ -7,12 +7,14 @@ import type { ContactOutcome } from './types';
 
 export interface CallCardText {
   about: string; // 나이와 약
-  title: string; // 왜 전화하는가. 목록의 한 줄로도 쓴다
+  title: string; // 왜 전화하는가
+  short: string; // 같은 이유를 목록 한 줄에 맞게 줄인 말
   facts: string[];
   needsCall: boolean; // 전화 버튼을 보일지
+  isDanger: boolean; // 빨강으로 말할지. 진통제를 잘못 먹어 전화할 사람만이다
 }
 
-type Reason = Pick<CallCardText, 'title' | 'facts'>;
+type Reason = Pick<CallCardText, 'title' | 'short' | 'facts'>;
 
 const CONTACT_TEXT = {
   TAKEN_ON_CALL: '전화받고 먹음',
@@ -24,53 +26,69 @@ const formatSlot = ({ time, status, log }: SlotView) => {
   return `${time} ${text}${log?.skipReason ? `(${log.skipReason})` : ''}`;
 };
 
-const formatAdhdTitle = (detail: AdhdDetail) => {
+const formatAdhdReason = (detail: AdhdDetail): Omit<Reason, 'facts'> => {
   const target = resolveTargetSlot(detail);
-  if (target?.status === 'UNVERIFIED') return `${target.time} 약을 먹었는지 몰라요`;
-  if (target) return `${target.time} 약을 먹을 시간이에요`;
+  if (target?.status === 'UNVERIFIED') return { title: `${target.time} 약을 먹었는지 몰라요`, short: `${target.time} 약 기록 없음` };
+  if (target) return { title: `${target.time} 약을 먹을 시간이에요`, short: `${target.time} 약 먹을 시간` };
   const next = detail.slots.find((s) => s.status === 'UPCOMING');
-  return next ? `다음 약은 ${next.time}이에요` : '오늘 약은 모두 확인했어요';
+  if (next) return { title: `다음 약은 ${next.time}이에요`, short: `다음 약 ${next.time}` };
+  return { title: '오늘 약은 모두 확인했어요', short: '오늘 약 모두 확인' };
 };
 
 const formatAdhd = (detail: AdhdDetail): Reason => {
   const target = resolveTargetSlot(detail);
   const facts: string[] = [];
-  if (target?.status === 'UNVERIFIED') facts.push('먹을 시간이 1시간 넘게 지났는데 기록이 없습니다.');
-  if (target?.attemptedAt) facts.push(`${fmtTime(target.attemptedAt)}에 전화했지만 받지 않았습니다.`);
-  // 하루 한 번인 약은 위 문장이 이미 다 말했다.
-  if (!target || detail.slots.length > 1) facts.push(`오늘 약: ${detail.slots.map(formatSlot).join(', ')}`);
-  return { title: formatAdhdTitle(detail), facts };
+  if (target?.status === 'UNVERIFIED') facts.push('먹을 시간이 1시간 넘게 지났는데 기록이 없어요.');
+  if (target?.attemptedAt) facts.push(`${fmtTime(target.attemptedAt)}에 전화했지만 안 받았어요.`);
+  // 시각과 먹었는지는 시간 줄이 보여 준다. 어떻게 확인했는지와 안 먹은 이유는 글로만 알 수 있다.
+  if (detail.slots.some((s) => s.log)) facts.push(`오늘 약: ${detail.slots.map(formatSlot).join(', ')}`);
+  return { ...formatAdhdReason(detail), facts };
 };
 
-const formatPainkillerTitle = ({ overMax, intervalViolations, dosesToday, maxDailyDoses }: PainkillerDetail) => {
-  if (overMax) return '하루에 먹을 수 있는 횟수를 넘겼어요';
-  if (intervalViolations > 0) return '약을 너무 자주 먹었어요';
-  if (dosesToday === maxDailyDoses) return '오늘 먹을 수 있는 횟수를 다 썼어요';
-  return dosesToday > 0 ? `오늘 ${dosesToday}번 먹었어요` : '오늘은 먹은 기록이 없어요';
+/** 간격을 어긴 것 중 가장 짧았던 것을 말한다. 어긴 적이 없으면 null이다. */
+const formatTooSoon = ({ doses }: PainkillerDetail) => {
+  const gaps = doses.flatMap((d) => (d.isTooSoon && d.sinceLast !== null ? [d.sinceLast] : []));
+  if (gaps.length === 0) return null;
+  const shortest = Math.min(...gaps);
+  return shortest < 60_000 ? '곧바로 또' : `${fmtDuration(shortest)} 만에 또`;
+};
+
+const formatPainkillerReason = (detail: PainkillerDetail, tooSoon: string | null): Omit<Reason, 'facts'> => {
+  const { overMax, dosesToday, maxDailyDoses, minIntervalHours } = detail;
+  if (overMax) return { title: '하루에 먹을 수 있는 횟수를 넘겼어요', short: '하루 횟수 넘김' };
+  if (tooSoon) return { title: `${minIntervalHours}시간마다 먹을 약을 ${tooSoon} 먹었어요`, short: `${tooSoon} 먹음` };
+  if (dosesToday === maxDailyDoses) return { title: '오늘 먹을 수 있는 횟수를 다 썼어요', short: '오늘 횟수 다 씀' };
+  if (dosesToday > 0) return { title: `오늘 ${dosesToday}번 먹었어요`, short: `오늘 ${dosesToday}번 먹음` };
+  return { title: '오늘은 먹은 기록이 없어요', short: '먹은 기록 없음' };
 };
 
 const formatPainkiller = (detail: PainkillerDetail): Reason => {
-  const { dosesToday, maxDailyDoses, intervalViolations, minIntervalHours, lastTakenAt, nextAllowedAt, ackedAt, attemptedAt } = detail;
-  const facts: string[] = [];
-  if (intervalViolations > 0) facts.push(`${minIntervalHours}시간 간격을 ${intervalViolations}번 어겼습니다.`);
-  facts.push(
-    lastTakenAt === null
-      ? '필요할 때만 먹는 약이라 기록이 없어도 전화할 일로 보지 않습니다.'
-      : `하루 ${maxDailyDoses}번까지인 약을 오늘 ${dosesToday}번 먹었고, 마지막은 ${fmtTime(lastTakenAt)}입니다.`,
-  );
-  if (nextAllowedAt !== null) facts.push(`${minIntervalHours}시간 간격으로 세면 다음은 ${fmtTime(nextAllowedAt)}부터입니다.`);
-  if (attemptedAt !== null) facts.push(`${fmtTime(attemptedAt)}에 전화했지만 받지 않았습니다.`);
-  if (ackedAt !== null) facts.push(`${fmtTime(ackedAt)}에 통화로 확인했습니다.`);
-  return { title: formatPainkillerTitle(detail), facts };
+  const { overMax, dosesToday, maxDailyDoses, minIntervalHours, nextDoseAt, ackedAt, attemptedAt } = detail;
+  const tooSoon = formatTooSoon(detail);
+  const facts = [
+    dosesToday === 0
+      ? '필요할 때만 먹는 약이라 기록이 없어도 전화할 일로 보지 않아요.'
+      : `하루 ${maxDailyDoses}번까지인 약을 오늘 ${dosesToday}번 먹었어요.`,
+  ];
+  if (overMax && tooSoon) facts.push(`${minIntervalHours}시간마다 먹을 약을 ${tooSoon} 먹었어요.`); // 제목은 횟수만 말했다
+  if (tooSoon && dosesToday === maxDailyDoses) facts.push('오늘 먹을 수 있는 횟수를 다 썼어요.'); // 제목은 간격만 말했다
+  if (nextDoseAt !== null) facts.push(`${minIntervalHours}시간 간격으로 세면 다음은 ${fmtTime(nextDoseAt)}부터예요.`);
+  if (attemptedAt !== null) facts.push(`${fmtTime(attemptedAt)}에 전화했지만 안 받았어요.`);
+  if (ackedAt !== null) facts.push(`${fmtTime(ackedAt)}에 통화로 확인했어요.`);
+  return { ...formatPainkillerReason(detail, tooSoon), facts };
 };
 
 /** 판정을 사람이 읽는 말로 바꾸는 유일한 곳. 사실만 적고 먹어도 되는지는 말하지 않는다. */
-export const formatCallCard = ({ patient, assessment: { level, detail }, followUp }: CallEntry, now: number): CallCardText => {
-  const { title, facts } = detail.kind === 'ADHD' ? formatAdhd(detail) : formatPainkiller(detail);
+export const formatCallCard = ({ patient, assessment, followUp }: CallEntry, now: number): CallCardText => {
+  const { level, detail } = assessment;
+  const { title, short, facts } = detail.kind === 'ADHD' ? formatAdhd(detail) : formatPainkiller(detail);
+  const needsCall = level === 'URGENT';
   return {
-    about: `${patient.age}세, ${patient.medName} (${patient.type === 'ADHD' ? 'ADHD' : '진통제'})`,
+    about: `${patient.age}세, ${patient.medName}`,
     title,
+    short,
     facts: followUp ? [...facts, formatFollowUp(followUp, now)] : facts,
-    needsCall: level === 'URGENT',
+    needsCall,
+    isDanger: needsCall && detail.kind === 'PAINKILLER',
   };
 };

@@ -1,9 +1,14 @@
 import { demoLogs, mergeLogs } from '@/features/medication/mocks/demoData';
 import { useClockStore } from '@/features/medication/stores/clockStore';
 import { useDoseStore } from '@/features/medication/stores/doseStore';
-import { addDays } from '@/shared/clock/time';
+import { addDays, fmtTime } from '@/shared/clock/time';
 
 const HOUR = 3_600_000;
+
+const formatClock = (now: number) => {
+  const d = new Date(now);
+  return `${d.getMonth() + 1}월 ${d.getDate()}일 ${fmtTime(now)}`;
+};
 
 /**
  * 가상 시계를 옮기면서 그 사이 환자 기록도 함께 만든다. 시계만 옮기면 새로 지난 슬롯에 기록이 하나도 없어
@@ -23,6 +28,7 @@ export const useTimeTravel = () => {
   };
 
   return {
+    clock: formatClock(now),
     // 일 단위 이동은 밀리초가 아니라 날짜로 더한다. 서머타임 전환일에 24시간을 더하면
     // 09:30이 08:30이나 10:30이 되어, 매일 같은 시각을 보는 데모가 깨진다.
     move: (unit: 'day' | 'hour', amount: number) => travelTo(unit === 'day' ? addDays(now, amount) : now + amount * HOUR),
