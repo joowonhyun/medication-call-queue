@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| **실행** | 아래 `pnpm dev` · 모바일 390px 기준 (배포는 현재 비공개) |
+| **배포** | https://caregiver-attention-queue.vercel.app (모바일 390px 기준, 환자는 모두 가상 데이터) |
 | **스택** | Next.js 16 App Router(React Compiler) · TypeScript · Tailwind v4 · Zustand · Vitest |
 | **검증** | 테스트 105개 · 린트 0 · 타입 0 · 프로덕션 빌드로 상태 전이 실측 |
 | **깊이** | [설계 결정](docs/DECISIONS.md) · [진단 기록](docs/DIAGNOSIS.md) · [발전 계획](docs/ROADMAP.md) |
