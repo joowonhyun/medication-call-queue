@@ -7,7 +7,7 @@ import { generatePatients } from './mockPatients';
 import { generateLogs } from './mockLogs';
 import { assessPatient } from '@/features/medication/model/assessment/assessPatient';
 import { makeAnchor } from '@/features/medication/store/clockStore';
-import { fmtTime, slotToMs, startOfDay, startOfNextDay } from '@/shared/clock/time';
+import { addDays, fmtTime, slotToMs, startOfDay } from '@/shared/clock/time';
 
 // 서머타임 시작일(23시간), 종료일(25시간), 평범한 날, 연말
 const DAYS = [
@@ -21,7 +21,7 @@ describe('다른 시간대·다른 날짜에서 열어도 화면이 성립한다
   it.each(DAYS)('%s', (_label, day) => {
     const anchor = makeAnchor(day);
     const patients = generatePatients();
-    const logs = generateLogs(patients, anchor);
+    const logs = generateLogs(patients, anchor, anchor);
     const assessments = patients.map((p) => assessPatient(p, logs, anchor));
 
     // 1) 시계는 언제나 그날 아침 09:30을 가리킨다
@@ -34,10 +34,9 @@ describe('다른 시간대·다른 날짜에서 열어도 화면이 성립한다
       for (const slot of p.slots) expect(fmtTime(slotToMs(ds, slot))).toBe(slot);
     }
 
-    // 3) 생성된 기록은 전부 '오늘' 안, 그리고 지금 이전이다
+    // 3) 생성된 기록은 전부 어제와 오늘 안, 그리고 지금 이전이다
     for (const l of logs) {
-      expect(l.at).toBeGreaterThanOrEqual(ds);
-      expect(l.at).toBeLessThan(startOfNextDay(anchor));
+      expect(l.at).toBeGreaterThanOrEqual(addDays(ds, -1));
       expect(l.at).toBeLessThanOrEqual(anchor);
     }
 

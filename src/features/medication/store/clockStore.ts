@@ -13,13 +13,18 @@ interface ClockActions {
 
 export interface ClockStore {
   now: number;
+  base: number; // 앱을 연 시점. 바뀌지 않는다. 데모 기록의 기준일이자 '초기화'가 돌아갈 곳
   actions: ClockActions;
 }
 
 // 관심사가 하나뿐이라 슬라이스로 나누지 않는다. 액션을 모으는 규약만 doseStore와 맞춘다.
-export const useClockStore = create<ClockStore>((set) => ({
-  now: makeAnchor(),
-  actions: {
-    setNow: (now) => set({ now }),
-  },
-}));
+export const useClockStore = create<ClockStore>((set) => {
+  const base = makeAnchor();
+  return {
+    now: base,
+    base,
+    actions: {
+      setNow: (now) => set({ now }),
+    },
+  };
+});

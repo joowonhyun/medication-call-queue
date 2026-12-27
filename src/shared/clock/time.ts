@@ -22,6 +22,9 @@ export const addDays = (ms: number, days: number) => {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() + days, d.getHours(), d.getMinutes(), d.getSeconds()).getTime();
 };
 
+/** 달력으로 며칠 떨어졌나. 23시간, 25시간짜리 하루도 하루로 세도록 반올림한다. */
+export const diffDays = (ms: number, base: number) => Math.round((startOfDay(ms) - startOfDay(base)) / 86_400_000);
+
 /** 'HH:mm' 슬롯을 그 날짜의 로컬 시각으로 옮긴다. */
 export const slotToMs = (dayStart: number, hhmm: string) => {
   const [h, m] = hhmm.split(':').map(Number);

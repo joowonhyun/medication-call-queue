@@ -15,7 +15,13 @@ const LEVEL_ACCENT = {
   DONE: 'before:bg-transparent',
 } as const;
 
-const PatientCardView = ({ patient, assessment }: { patient: Patient; assessment: PatientAssessment }) => {
+interface PatientCardProps {
+  patient: Patient;
+  assessment: PatientAssessment;
+  followUp?: string; // 연락한 다음 약의 결과. 아직 알 수 없으면 없다
+}
+
+const PatientCardView = ({ patient, assessment, followUp }: PatientCardProps) => {
   const { record } = useDoseRecorder(patient);
 
   return (
@@ -46,6 +52,8 @@ const PatientCardView = ({ patient, assessment }: { patient: Patient; assessment
       ) : (
         <PainkillerActions detail={assessment.detail} isUrgent={assessment.level === 'URGENT'} record={record} />
       )}
+
+      {followUp && <p className="mt-3 text-[13px] font-medium text-balance break-keep text-ink-sub">{followUp}</p>}
     </li>
   );
 };

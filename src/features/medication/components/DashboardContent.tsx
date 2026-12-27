@@ -9,7 +9,7 @@ import { UndoToast } from './UndoToast';
 import { DemoPanel } from './DemoPanel';
 
 export const DashboardContent = () => {
-  const { assessments, stats, order, resort } = useDashboard(demoPatients);
+  const { assessments, followUps, stats, order, resort } = useDashboard(demoPatients);
   const byId = useMemo(() => new Map(demoPatients.map((p) => [p.id, p])), []);
 
   return (
@@ -19,7 +19,7 @@ export const DashboardContent = () => {
 
       <TypeTablePanel stats={stats} />
 
-      <PatientQueuePanel patients={byId} order={order} assessments={assessments} />
+      <PatientQueuePanel patients={byId} order={order} assessments={assessments} followUps={followUps} />
 
       <UndoToast />
       <DemoPanel />

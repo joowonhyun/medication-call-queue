@@ -3,7 +3,7 @@ import { renderHook, act } from '@testing-library/react';
 import { useDashboard } from './useDashboard';
 import { useDoseStore } from '@/features/medication/store/doseStore';
 import { useClockStore, makeAnchor } from '@/features/medication/store/clockStore';
-import { startOfDay, slotToMs } from '@/shared/clock/time';
+import { addDays, startOfDay, slotToMs } from '@/shared/clock/time';
 import type { AdhdPatient, DoseLog, Patient } from '@/features/medication/model/types';
 
 const anchor = makeAnchor(new Date(2026, 7, 28)); // 09:30
@@ -31,6 +31,17 @@ describe('useDashboard', () => {
     expect(result.current.assessments.get('urgent')!.level).toBe('URGENT');
     expect(result.current.stats.levels).toMatchObject({ URGENT: 1, DONE: 1 });
     expect(result.current.stats.rate).toBeCloseTo(0.5); // 지난 도즈 2건 중 1건 처리
+  });
+
+  it('연락한 다음 약의 결과를 문장으로 준다. 등급과 순서는 바뀌지 않는다', () => {
+    const contact: DoseLog = { ...takenLog, id: 'seed-0', at: slotToMs(addDays(ds, -1), '09:10'), source: 'CAREGIVER' };
+    useDoseStore.setState({ logs: [contact, takenLog] });
+    const { result } = renderHook(() => useDashboard(patients));
+
+    expect(result.current.followUps.get('done')).toBe('지난 연락(어제 08:00 약) 뒤 다음 약은 스스로 먹음');
+    expect(result.current.followUps.has('urgent')).toBe(false);
+    expect(result.current.order).toEqual(['urgent', 'done']);
+    expect(result.current.assessments.get('done')!.level).toBe('DONE');
   });
 
   it('기록해도 순서는 그대로다. 재정렬은 명시적 새로고침에서만 일어난다 (D5)', () => {

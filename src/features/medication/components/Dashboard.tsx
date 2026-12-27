@@ -24,7 +24,8 @@ export const Dashboard = () => {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    useDoseStore.getState().actions.seed(demoLogs(useClockStore.getState().now));
+    const { now, base } = useClockStore.getState();
+    useDoseStore.getState().actions.seed(demoLogs(now, base));
     // oxlint-disable-next-line react/set-state-in-effect -- 하이드레이션 이후를 감지하는 것이 이 effect의 목적이다
     setMounted(true);
   }, []);

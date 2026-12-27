@@ -1,8 +1,7 @@
-import { demoLogs } from '@/features/medication/data/demoData';
-import { makeAnchor, useClockStore } from '@/features/medication/store/clockStore';
+import { demoLogs, mergeLogs } from '@/features/medication/data/demoData';
+import { useClockStore } from '@/features/medication/store/clockStore';
 import { useDoseStore } from '@/features/medication/store/doseStore';
-import { addDays, startOfDay } from '@/shared/clock/time';
-import { isUiLog } from '@/shared/utils/id';
+import { addDays } from '@/shared/clock/time';
 
 const HOUR = 3_600_000;
 
@@ -20,21 +19,16 @@ const BTN = 'h-10 rounded-btn bg-fill px-2.5 text-[13px] font-bold text-ink-sub 
 /** 언제·어느 시간대에서 열어도 상태 전이를 그대로 재현할 수 있어야 한다 (D7). */
 export const TimeControls = () => {
   const now = useClockStore((s) => s.now);
+  const base = useClockStore((s) => s.base);
   const setNow = useClockStore((s) => s.actions.setNow);
   const seed = useDoseStore((s) => s.actions.seed);
 
-  // 날이 바뀌면 그 날의 기록도 함께 바뀐다. 시계만 옮기면 새 날짜에는 기록이 하나도 없어
-  // 지난 슬롯이 전부 '확인 필요'로 올라오고(실측: 조치 필요 6명 → 17명, 완료 0명),
+  // 시계를 옮기면 그 사이 환자 기록도 함께 만든다. 시계만 옮기면 새로 지난 슬롯에 기록이 하나도 없어
+  // 전부 '확인 필요'로 올라오고(실측: 하루를 옮기면 조치 필요 6명 → 17명, 완료 0명),
   // 36명 중 소수를 골라 처리한다는 이 화면의 전제가 무너진다.
   // 시드를 먼저 넣는 순서를 지킨다. 시계가 먼저 바뀌면 그 렌더에서 정렬 스냅샷이 옛 기록으로 뜬다.
   const travel = (next: number) => {
-    if (startOfDay(next) !== startOfDay(now)) {
-      // 갈아끼우는 것은 생성기가 만든 데모 기록뿐이다. 담당자가 방금 남긴 기록까지 지우면
-      // 하루 갔다 돌아왔을 때 방금 한 일이 사라져 버그로 보인다. 판정 창이 날짜로 거르므로
-      // 다른 날 기록이 배열에 남아 있어도 화면에는 나오지 않는다.
-      const mine = useDoseStore.getState().logs.filter((l) => isUiLog(l.id));
-      seed([...demoLogs(next), ...mine]);
-    }
+    seed(mergeLogs(demoLogs(next, base), useDoseStore.getState().logs));
     setNow(next);
   };
 
@@ -51,7 +45,7 @@ export const TimeControls = () => {
             {label}
           </button>
         ))}
-        <button className={BTN} onClick={() => travel(makeAnchor())}>
+        <button className={BTN} onClick={() => travel(base)}>
           초기화
         </button>
       </div>

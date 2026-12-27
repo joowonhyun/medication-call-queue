@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import type { Patient } from '@/features/medication/model/types';
 import { assessPatient } from '@/features/medication/model/assessment/assessPatient';
 import { type PatientAssessment } from '@/features/medication/model/assessment/types';
+import { resolveFollowUp } from '@/features/medication/model/followUp';
+import { formatFollowUp } from '@/features/medication/model/formatFollowUp';
 import { summarize } from '@/features/medication/model/stats';
 import { useDoseStore } from '@/features/medication/store/doseStore';
 import { useClockStore } from '@/features/medication/store/clockStore';
@@ -21,8 +23,18 @@ export const useDashboard = (patients: Patient[]) => {
     [patients, logs, now],
   );
 
+  // 알 수 있는 환자만 담는다. 객체가 아니라 문장을 넘겨, 내용이 같으면 카드의 memo가 그대로 유지된다.
+  const followUps = useMemo(() => {
+    const found = new Map<string, string>();
+    for (const p of patients) {
+      const followUp = resolveFollowUp(p, logs, now);
+      if (followUp) found.set(p.id, formatFollowUp(followUp, now));
+    }
+    return found;
+  }, [patients, logs, now]);
+
   const stats = useMemo(() => summarize(patients, assessments), [patients, assessments]);
   const { order, resort } = useSortSnapshot(patients, assessments, now);
 
-  return { assessments, stats, order, resort };
+  return { assessments, followUps, stats, order, resort };
 };

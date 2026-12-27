@@ -50,6 +50,14 @@ describe('PatientCard', () => {
     expect(screen.getByText('전화받고 먹었어요')).toBeTruthy();
   });
 
+  it('연락한 다음 약의 결과는 있을 때만 한 줄로 보인다', () => {
+    const a = assessPatient(patient, [], anchor);
+    const { rerender } = render(<ul><PatientCard patient={patient} assessment={a} /></ul>);
+    expect(screen.queryByText(/지난 연락/)).toBeNull();
+    rerender(<ul><PatientCard patient={patient} assessment={a} followUp="지난 연락(어제 08:00 약) 뒤 다음 약은 스스로 먹음" /></ul>);
+    expect(screen.getByText('지난 연락(어제 08:00 약) 뒤 다음 약은 스스로 먹음')).toBeTruthy();
+  });
+
   it('건너뜀은 사유 선택을 거친다', () => {
     const a = assessPatient(patient, [], anchor);
     render(<ul><PatientCard patient={patient} assessment={a} /></ul>);

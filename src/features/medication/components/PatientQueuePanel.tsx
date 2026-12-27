@@ -8,10 +8,12 @@ export const PatientQueuePanel = ({
   patients,
   order,
   assessments,
+  followUps,
 }: {
   patients: Map<string, Patient>;
   order: string[];
   assessments: Map<string, PatientAssessment>;
+  followUps: Map<string, string>;
 }) => {
   const { count, remaining, sentinelRef } = useIncrementalReveal(order.length);
 
@@ -26,7 +28,7 @@ export const PatientQueuePanel = ({
 
       <ul className="mt-3 space-y-3">
         {order.slice(0, count).map((id) => (
-          <PatientCard key={id} patient={patients.get(id)!} assessment={assessments.get(id)!} />
+          <PatientCard key={id} patient={patients.get(id)!} assessment={assessments.get(id)!} followUp={followUps.get(id)} />
         ))}
       </ul>
 

@@ -15,10 +15,10 @@ describe('Dashboard', () => {
   it('마운트 직후 이미 로그가 채워진 상태로 정렬된다', () => {
     render(<Dashboard />);
 
-    const now = useClockStore.getState().now;
+    const { now, base } = useClockStore.getState();
     expect(useDoseStore.getState().logs.length).toBeGreaterThan(0);
 
-    const logs = demoLogs(now);
+    const logs = demoLogs(now, base);
     const expectedFirst = [...demoPatients].sort((a, b) =>
       compareAssessments(assessPatient(a, logs, now), assessPatient(b, logs, now)),
     )[0];
