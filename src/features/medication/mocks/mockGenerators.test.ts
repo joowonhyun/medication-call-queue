@@ -48,6 +48,11 @@ describe('mock 생성기', () => {
     expect(p.some((x) => x.type === 'PAINKILLER')).toBe(true);
   });
 
+  it('이름이 겹치지 않는다. 첫 화면에 명단을 펼치므로 같은 이름이 있으면 누구인지 알 수 없다', () => {
+    const names = generatePatients().map((p) => p.name);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
   it('모든 로그는 어제부터 앵커까지다. 진통제는 오늘 것만 있다 (상대 오프셋, D7)', () => {
     const logs = generateLogs(generatePatients(), anchor, anchor);
     const today = startOfDay(anchor);

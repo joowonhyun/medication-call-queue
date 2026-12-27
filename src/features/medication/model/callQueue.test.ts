@@ -22,13 +22,13 @@ describe('buildCallQueue', () => {
     const queue = buildCallQueue(patients, tooSoon, now);
     expect(ids(queue.waiting)).toEqual(['prn', 'a', 'b']);
     expect(ids(queue.rest)).toEqual(['evening']);
-    expect(queue.handledCount).toBe(0);
+    expect(queue.handled).toEqual([]);
   });
 
   it('통화 결과를 남기면 전화할 사람에서 빠지고 끝난 수가 는다', () => {
     const queue = buildCallQueue(patients, [...tooSoon, mine({ slotTime: '08:00', contactOutcome: 'TAKEN_ON_CALL' })], now);
     expect(ids(queue.waiting)).toEqual(['prn', 'b']);
-    expect(queue.handledCount).toBe(1);
+    expect(ids(queue.handled)).toEqual(['a']);
   });
 
   it.each([
@@ -38,7 +38,7 @@ describe('buildCallQueue', () => {
     const queue = buildCallQueue(patients, [...tooSoon, mine({ status: 'UNREACHED', ...over })], now);
     expect(ids(queue.retry)).toEqual([over.patientId]);
     expect(ids(queue.waiting)).not.toContain(over.patientId);
-    expect(queue.handledCount).toBe(0);
+    expect(queue.handled).toEqual([]);
   });
 
   it('안 받은 뒤에 진통제를 또 먹었으면 다시 전화할 사람이다', () => {

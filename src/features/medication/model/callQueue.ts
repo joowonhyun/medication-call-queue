@@ -17,7 +17,7 @@ export interface CallQueue {
   waiting: CallEntry[]; // 지금 전화할 사람. 급한 순서
   retry: CallEntry[]; // 걸었지만 안 받은 사람
   rest: CallEntry[]; // 전화 안 해도 되는 사람
-  handledCount: number; // 오늘 이 화면에서 통화를 마친 사람 수
+  handled: CallEntry[]; // rest 중 오늘 이 화면에서 통화를 마친 사람
 }
 
 /** 화면에 크게 보여 줄 사람. isPinned는 목록에서 직접 골랐다는 뜻이고, 아니면 방금 기록한 사람이다. */
@@ -51,7 +51,7 @@ export const buildCallQueue = (patients: Patient[], logs: DoseLog[], now: number
     waiting: entries.filter((e) => isUrgent(e) && !e.assessment.attempted),
     retry: entries.filter((e) => isUrgent(e) && e.assessment.attempted),
     rest,
-    handledCount: rest.filter((e) => closedByCall.has(e.patient.id)).length,
+    handled: rest.filter((e) => closedByCall.has(e.patient.id)),
   };
 };
 

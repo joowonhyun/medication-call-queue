@@ -4,6 +4,7 @@ import { AllDone } from './AllDone';
 import { CallCard } from './CallCard';
 import { CallProgress } from './CallProgress';
 import { DemoPanel } from './DemoPanel';
+import { Intro } from './Intro';
 import { PatientRows } from './PatientRows';
 import { UndoToast } from './UndoToast';
 
@@ -15,9 +16,11 @@ const SECTION_TITLE = 'mb-1 text-base font-semibold text-ink-sub';
  * 목록에 지금 사람도 넣고, 휴대폰에서는 바로 위에 있는 사람을 되풀이하지 않게 숨긴다.
  */
 export const DashboardContent = () => {
-  const { queue, current, hasNext, open, advance } = useCallQueue(demoPatients);
+  const { queue, current, isStarted, start, hasNext, open, advance } = useCallQueue(demoPatients);
   const { now, waiting, retry, rest } = queue;
   const rows = { current, now, onOpen: open };
+
+  if (!isStarted) return <Intro patients={demoPatients} queue={queue} onStart={start} />;
 
   return (
     <main className="grid min-h-dvh grid-rows-[auto_auto_1fr] md:grid-cols-[360px_1fr] md:grid-rows-[auto_1fr]">

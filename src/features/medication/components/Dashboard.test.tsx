@@ -30,8 +30,29 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+const start = () => fireEvent.click(screen.getByRole('button', { name: '급한 사람부터 전화하기' }));
+
+describe('첫 화면', () => {
+  it('무슨 앱인지, 36명 중 몇 명에게 왜 전화하는지부터 말한다', () => {
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('맡은 환자 36명 중 오늘\u00a0전화할 사람은 6명');
+    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+      '2명약을 너무 자주 먹었어요', '4명약을 먹었는지 몰라요', '30명지금은 전화 안 해도 돼요',
+    ]);
+    expect(screen.queryByRole('article')).toBeNull();
+  });
+
+  it('시작 버튼을 두 번 눌러도 가장 급한 사람부터 시작한다. 두 번째 손가락은 새로 나타난 목록에 닿는다', () => {
+    const [first, , , , , last] = names();
+    start();
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(last) }));
+    expect(within(card()).getByRole('heading').textContent).toBe(first);
+  });
+});
+
 describe('Dashboard', () => {
-  it('열자마자 오늘 전화할 사람 수와 가장 급한 사람을 보여 준다', () => {
+  beforeEach(start);
+
+  it('시작하면 오늘 전화할 사람 수와 가장 급한 사람을 보여 준다', () => {
     expect(names()).toHaveLength(6);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('전화할 사람 6명');
     expect(within(card()).getByRole('heading').textContent).toBe(names()[0]);
@@ -122,11 +143,13 @@ describe('Dashboard', () => {
 
   it('다음 순서의 이름을 누르면 그 사람을 먼저 연다', () => {
     const third = names()[2];
+    unlock();
     fireEvent.click(screen.getByRole('button', { name: new RegExp(third) }));
     expect(within(card()).getByRole('heading').textContent).toBe(third);
   });
 
-  it('모두 끝내면 끝났다고 말한다', () => {
+  it('모두 끝내면 끝났다고 말하고 누구를 어떻게 확인했는지 보여 준다', () => {
+    const called = names();
     for (let i = 0; i < 20 && screen.queryByRole('article'); i++) {
       unlock();
       const done = within(card()).queryByText('확인했어요') ?? within(card()).getByText('전화받고 먹었어요');
@@ -134,6 +157,12 @@ describe('Dashboard', () => {
     }
     expect(screen.getByRole('heading', { name: '지금 걸 전화를 모두 끝냈어요' })).toBeTruthy();
     expect(screen.getByText('6명 끝')).toBeTruthy();
+
+    const results = within(screen.getByRole('list', { name: '오늘 통화 결과' })).getAllByRole('listitem').map((li) => li.textContent);
+    expect(results).toHaveLength(6);
+    for (const name of called) expect(results.some((r) => r?.startsWith(name))).toBe(true);
+    expect(results.filter((r) => r?.endsWith('통화로 확인'))).toHaveLength(2);
+    expect(results.filter((r) => r?.endsWith('전화받고 먹음'))).toHaveLength(4);
   });
 
   it('한 번씩 다 걸었는데 안 받은 사람이 남았으면 다시 걸라고 말한다', () => {

@@ -21,7 +21,7 @@ const CONTACT_TEXT = {
   ALREADY_TAKEN: '이미 먹었다고 함',
 } as const satisfies Record<ContactOutcome, string>;
 
-const formatSlot = ({ time, status, log }: SlotView) => {
+export const formatSlot = ({ time, status, log }: SlotView) => {
   const text = log?.contactOutcome ? CONTACT_TEXT[log.contactOutcome] : SLOT_TEXT[status];
   return `${time} ${text}${log?.skipReason ? `(${log.skipReason})` : ''}`;
 };

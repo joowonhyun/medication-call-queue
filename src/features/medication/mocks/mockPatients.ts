@@ -13,11 +13,23 @@ const PRN_RULES = [
   { medName: '트라마돌', minIntervalHours: 6, maxDailyDoses: 2 },
 ];
 
-/** 담당 환자 명단. 20~40명 규모(기획 전제)라 기본 36명. */
+const NAMES = SURNAMES.flatMap((surname) => GIVEN.map((given) => surname + given));
+
+/** 담당 환자 명단. 20~40명 규모(기획 전제)라 기본 36명. 이름이 겹치지 않으려면 조합 수(108명)를 넘길 수 없다. */
 export const generatePatients = (count = 36, seed = 20260828): Patient[] => {
   const rnd = mulberry32(seed);
+  const used = new Set<string>();
+
+  // 이미 쓴 이름이면 다시 뽑지 않고 옆 이름을 쓴다. 뽑는 횟수가 달라지면 나이와 약까지 전부 바뀐다.
+  const pickName = () => {
+    let i = Math.floor(rnd() * SURNAMES.length) * GIVEN.length + Math.floor(rnd() * GIVEN.length);
+    while (used.has(NAMES[i])) i = (i + 1) % NAMES.length;
+    used.add(NAMES[i]);
+    return NAMES[i];
+  };
+
   return Array.from({ length: count }, (_, i) => {
-    const name = SURNAMES[Math.floor(rnd() * SURNAMES.length)] + GIVEN[Math.floor(rnd() * GIVEN.length)];
+    const name = pickName();
     const base = { id: `pt-${i + 1}`, name, age: 40 + Math.floor(rnd() * 30) };
     if (rnd() < 0.6) {
       const slots = ADHD_SLOT_SETS[Math.floor(rnd() * ADHD_SLOT_SETS.length)];
