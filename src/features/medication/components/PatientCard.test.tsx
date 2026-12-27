@@ -15,14 +15,15 @@ beforeEach(() => {
 });
 
 describe('PatientCard', () => {
-  it('먹었음 탭 → 낙관적으로 즉시 기록된다 (source=CAREGIVER)', () => {
+  it('전화받고 먹었어요 탭 → 연락 결과까지 낙관적으로 즉시 기록된다 (source=CAREGIVER)', () => {
     const a = assessPatient(patient, [], anchor);
     render(<ul><PatientCard patient={patient} assessment={a} /></ul>);
-    fireEvent.click(screen.getByText('먹었음'));
+    fireEvent.click(screen.getByText('전화받고 먹었어요'));
     const logs = useDoseStore.getState().logs;
     expect(logs).toHaveLength(1);
     expect(logs[0].source).toBe('CAREGIVER');
     expect(logs[0].slotTime).toBe('08:00');
+    expect(logs[0].contactOutcome).toBe('TAKEN_ON_CALL');
   });
 
   it('확인 필요 슬롯의 [연락 안 됨]은 항목을 닫지 않고 시도로 기록된다 (D9)', () => {
@@ -46,7 +47,7 @@ describe('PatientCard', () => {
     expect(useDoseStore.getState().logs).toHaveLength(0);
     expect(screen.queryByText('외출 중')).toBeNull();
     expect(screen.getByText('건너뜀')).toBeTruthy();
-    expect(screen.getByText('먹었음')).toBeTruthy();
+    expect(screen.getByText('전화받고 먹었어요')).toBeTruthy();
   });
 
   it('건너뜀은 사유 선택을 거친다', () => {
