@@ -1,4 +1,4 @@
-# attention-queue
+# medication-call-queue
 
 > **이 화면은 현황판이 아니라 작업 큐다.** 복약 관리 담당자가 아침 3분 안에 맡은 환자 36명 중 오늘 연락할 사람을 골라 → 연락하고 → 결과를 기록해 → 목록을 비운다.
 
@@ -10,7 +10,7 @@
 
 | | |
 |---|---|
-| **배포** | https://caregiver-attention-queue.vercel.app (모바일 390px 기준, 환자는 모두 가상 데이터) |
+| **배포** | https://medication-call-queue.vercel.app (모바일 390px 기준, 환자는 모두 가상 데이터) |
 | **스택** | Next.js 16 App Router(React Compiler) · TypeScript · Tailwind v4 · Zustand · Vitest |
 | **검증** | 테스트 105개 · 린트 0 · 타입 0 · 프로덕션 빌드로 상태 전이 실측 |
 | **깊이** | [설계 결정](docs/DECISIONS.md) · [진단 기록](docs/DIAGNOSIS.md) · [발전 계획](docs/ROADMAP.md) |

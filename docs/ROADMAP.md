@@ -27,7 +27,7 @@
 
 ## 2. 화면 배포
 
-- https://caregiver-attention-queue.vercel.app 에 올렸다. `main`에 푸시하면 자동으로 배포된다. 이 시점의 기록은 새로고침하면 사라진다.
+- https://medication-call-queue.vercel.app 에 올렸다. `main`에 푸시하면 자동으로 배포된다. 이 시점의 기록은 새로고침하면 사라진다.
 - 확인: 배포 주소에서 대기열, 유형별 버튼, 간격 미달 확인, 연락 결과 한 줄, 실행 취소를 직접 재현했다.
 
 ## 3. 백엔드

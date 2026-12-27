@@ -1,5 +1,5 @@
 {
-  "name": "attention-queue",
+  "name": "medication-call-queue",
   "private": true,
   "version": "0.0.0",
   "type": "module",
